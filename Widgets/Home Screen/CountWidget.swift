@@ -37,12 +37,14 @@ struct CountEntry: TimelineEntry {
 }
 
 struct CountWidgetEntryView: View {
+    @Environment(\.colorScheme) private var colorScheme
     let entry: CountEntry
 
     var body: some View {
         VStack {
             CountWidgetHeaderView(title: "Interactive")
-            
+                .foregroundColor(WidgetTheme.header(for: colorScheme, accent: .red))
+
             Spacer()
             
             HStack {
@@ -71,7 +73,7 @@ struct CountWidgetEntryView: View {
             .buttonStyle(.bordered)
             .tint(.black)
         }
-        .containerBackground(.orange.gradient, for: .widget)
+        .containerBackground(WidgetTheme.background(for: colorScheme, accent: .red), for: .widget)
         .foregroundColor(.white)
     }
 }

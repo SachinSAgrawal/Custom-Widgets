@@ -243,13 +243,12 @@ class WeatherProvider: AppIntentTimelineProvider {
                 print(currLocation)
                 
                 let location = CLLocation(latitude: latitude, longitude: longitude)
-                location.fetchLocationDetails { locality, administrativeArea, country, error in
-                    guard let locality = locality, let administrativeArea = administrativeArea, let country = country, error == nil else { return }
-                    
-                    let locationStringWithoutCountry = locality + ", " + administrativeArea
-                    let locationStringWithCountry = locationStringWithoutCountry + ", " + country
+                location.fetchLocationDetails { cityWithContext, regionCode, error in
+                    guard let cityWithContext = cityWithContext, let regionCode = regionCode, error == nil else { return }
 
-                    let locationString = locationStringWithCountry.count > 24 ? locationStringWithoutCountry : locationStringWithCountry
+                    let locationStringWithCountry = cityWithContext + ", " + regionCode
+
+                    let locationString = locationStringWithCountry.count > 24 ? cityWithContext : locationStringWithCountry
 
                     UserDefaults.standard.setValue(locationString, forKey: "location")
                     print(locationString)
@@ -265,13 +264,12 @@ class WeatherProvider: AppIntentTimelineProvider {
                     let currLocation = String(format: "Location: %.2f, %.2f", latitude, longitude)
                     print(currLocation)
                     
-                    location.fetchLocationDetails { locality, administrativeArea, country, error in
-                        guard let locality = locality, let administrativeArea = administrativeArea, let country = country, error == nil else { return }
-                        
-                        let locationStringWithoutCountry = locality + ", " + administrativeArea
-                        let locationStringWithCountry = locationStringWithoutCountry + ", " + country
-                        
-                        let locationString = locationStringWithCountry.count > 24 ? locationStringWithoutCountry : locationStringWithCountry
+                    location.fetchLocationDetails { cityWithContext, regionCode, error in
+                        guard let cityWithContext = cityWithContext, let regionCode = regionCode, error == nil else { return }
+
+                        let locationStringWithCountry = cityWithContext + ", " + regionCode
+
+                        let locationString = locationStringWithCountry.count > 24 ? cityWithContext : locationStringWithCountry
                         
                         UserDefaults.standard.setValue(locationString, forKey: "location")
                         print(locationString)
@@ -363,10 +361,10 @@ struct DailyForecastView: View {
                             .font(.system(size: 7))
                             .textCase(.uppercase)
                         
-                        Text("H: \(daily.temp.max, specifier: "%.0f")°")
+                        Text("H: \(tempText(daily.temp.max))°")
                             .font(.system(size: 8, weight: .bold))
-                        
-                        Text("L: \(daily.temp.min, specifier: "%.0f")°")
+
+                        Text("L: \(tempText(daily.temp.min))°")
                             .font(.system(size: 8, weight: .bold))
                         
                         Image(systemName: weatherIconMap[daily.weather[0].icon] ?? "questionmark.circle")
@@ -391,6 +389,10 @@ struct DailyForecastView: View {
                     }
                 }
             }
+    }
+
+    func tempText(_ value: Double) -> String {
+        daily.dt == 0 ? "?" : String(format: "%.0f", value)
     }
 
     func abbreviatedDayOfWeek(from timestamp: Int) -> String {
@@ -433,6 +435,13 @@ struct TemperatureChartForDay: View {
 struct WeatherWidgetEntryView : View {
     var entry: WeatherProvider.Entry
 
+    private var currentTempText: String {
+        let description = entry.currentWeather.weather.first?.description ?? "unknown"
+        return placeholderWeatherDescriptions.contains(description)
+            ? "?"
+            : String(format: "%.0f", entry.currentWeather.temp)
+    }
+
     var body: some View {
         let temps = entry.dailyForecasts.flatMap { [$0.temp.morn, $0.temp.day, $0.temp.eve, $0.temp.night] }
         let minTemp = temps.min() ?? 0
@@ -470,7 +479,7 @@ struct WeatherWidgetEntryView : View {
             }
             
             HStack(spacing: 2) {
-                Text("Current: \(entry.currentWeather.temp, specifier: "%.0f")° & \(entry.currentWeather.weather.first?.description ?? "unknown")")
+                Text("Current: \(currentTempText)° & \(entry.currentWeather.weather.first?.description ?? "unknown")")
                     .font(.system(size: 6))
                     .frame(width: 110, alignment: .leading)
                 
@@ -481,6 +490,21 @@ struct WeatherWidgetEntryView : View {
             .multilineTextAlignment(.trailing)
         }
         .foregroundColor(.white)
+        .overlay {
+            GeometryReader { geometry in
+                VStack(spacing: 0) {
+                    Link(destination: URL(string: "weatherwidget://location")!) {
+                        Color.clear.contentShape(Rectangle())
+                    }
+                    .frame(height: geometry.size.height / 3)
+
+                    Link(destination: URL(string: "weatherwidget://apple")!) {
+                        Color.clear.contentShape(Rectangle())
+                    }
+                    .frame(height: geometry.size.height * 2 / 3)
+                }
+            }
+        }
         .containerBackground(.white.gradient, for: .widget)
         .unredacted()
     }
@@ -491,6 +515,10 @@ private let dateFormatter: DateFormatter = {
     formatter.dateStyle = .short
     return formatter
 }()
+
+let placeholderWeatherDescriptions: Set<String> = [
+    "placeholder", "snapshot", "data outdated", "update failed", "entry missing", "unknown"
+]
 
 let weatherIconMap: [String: String] = [
     "01d": "sun.max",
@@ -540,14 +568,13 @@ struct WeatherWidget_Previews: PreviewProvider {
 }
 
 extension CLLocation {
-    func fetchLocationDetails(completion: @escaping (_ locality: String?, _ administrativeArea: String?, _ country: String?, _ error: Error?) -> ()) {
+    func fetchLocationDetails(completion: @escaping (_ cityWithContext: String?, _ regionCode: String?, _ error: Error?) -> ()) {
         if let request = MKReverseGeocodingRequest(location: self) {
             request.getMapItems { mapItems, error in
-                let placemark = mapItems?.first?.placemark
+                let address = mapItems?.first?.addressRepresentations
                 completion(
-                    placemark?.locality,
-                    placemark?.administrativeArea,
-                    placemark?.isoCountryCode,
+                    address?.cityWithContext,
+                    address?.region?.identifier,
                     error
                 )
             }

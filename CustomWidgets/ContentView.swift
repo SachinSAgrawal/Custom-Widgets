@@ -10,6 +10,7 @@ import CoreLocation
 import MapKit
 import Combine
 import Network
+import WidgetKit
 
 class LocationManager: NSObject, ObservableObject, CLLocationManagerDelegate {
     var locationManager: CLLocationManager?
@@ -27,11 +28,22 @@ class LocationManager: NSObject, ObservableObject, CLLocationManagerDelegate {
     }
     
     func checkLocationServices() {
-        if CLLocationManager.locationServicesEnabled() {
-            self.locationManager = CLLocationManager()
-            self.locationManager?.delegate = self
-        } else {
-            print("Location services are not enabled")
+        DispatchQueue.global(qos: .background).async {
+            let servicesEnabled = CLLocationManager.locationServicesEnabled()
+            DispatchQueue.main.async {
+                guard servicesEnabled else {
+                    print("Location services are not enabled")
+                    return
+                }
+
+                if self.locationManager == nil {
+                    let manager = CLLocationManager()
+                    manager.delegate = self
+                    self.locationManager = manager
+                } else {
+                    self.checkLocationAuthorization()
+                }
+            }
         }
     }
     
@@ -73,23 +85,16 @@ class LocationManager: NSObject, ObservableObject, CLLocationManagerDelegate {
         self.longitude = location.coordinate.longitude
         self.accuracy = location.horizontalAccuracy
 
-        location.fetchMoreLocationDetails { subLocality, locality, administrativeArea, country, error in
+        location.fetchMoreLocationDetails { neighborhood, cityWithContext, regionName, error in
             var addressText = ""
-            if let subLocality = subLocality, !subLocality.isEmpty {
-                addressText += "\(subLocality)\n"
+            if let neighborhood = neighborhood, !neighborhood.isEmpty {
+                addressText += "\(neighborhood)\n"
             }
-            var cityState = [String]()
-            if let locality = locality, !locality.isEmpty {
-                cityState.append(locality)
+            if let cityWithContext = cityWithContext, !cityWithContext.isEmpty {
+                addressText += cityWithContext + "\n"
             }
-            if let administrativeArea = administrativeArea, !administrativeArea.isEmpty {
-                cityState.append(administrativeArea)
-            }
-            if !cityState.isEmpty {
-                addressText += cityState.joined(separator: ", ") + "\n"
-            }
-            if let country = country, !country.isEmpty {
-                addressText += country
+            if let regionName = regionName, !regionName.isEmpty {
+                addressText += regionName
             }
             if addressText.isEmpty {
                 addressText = "Reverse Geolocation Failed"
@@ -143,6 +148,7 @@ class NetworkMonitor: ObservableObject {
 struct ContentView: View {
     @State private var hiddenText: String?
     @State private var selectedTab: Int = 0
+    @State private var note: String = ""
     
     @StateObject private var locationManager = LocationManager()
     @StateObject private var networkMonitor = NetworkMonitor()
@@ -187,24 +193,34 @@ struct ContentView: View {
                             .padding(.bottom, 8)
                             .padding(.top, 32)
                     
-                        Text("There are 8 widgets total, 7 for your home screen and 1 for your lock screen.")
+                        Text("There are 13 widgets total, 12 for your home screen and 1 for your lock screen.")
                             .padding(.bottom, 8)
                             .font(.system(size: 18))
 
                         Text("Audio Widget - Play and pause music directly in the background. ")
-                        
+
                         Text("Count Widget - Interact with buttons to increment or reset a counter.")
                         
-                        Text("Clock Widget - Display a clock that shows the time in various formats.")
-                        
+                        Text("Clock Widget 1 - Display an analog clock for the current time.")
+
+                        Text("Clock Widget 2 - Display digital clocks shown in various formats.")
+
                         Text("Timer Widget - Displays the time counting down from 1 minute.")
-                        
+
+                        Text("Birthday Widget - Shows a user's life progress based on their birthday.")
+
                         Text("Month Widget - Displays the current month with dates.")
-                        
+
+                        Text("Progress Widget - Shows how far you are through the day, week, month, and year.")
+
                         Text("Input Widget - Displays inputted text that can be deep linked.")
                         
+                        Text("Notes Widget - Displays text you write in the app, updated live.")
+
+                        Text("GitHub Widget - Shows contribution graph and profile stats for a user.")
+
                         Text("Image Widget - Displays a large image of Rick Astley.")
-                        
+
                         Text("Weather Widget - Displays a fancy 4-day weather forecast on your lock screen.")
                             .padding(.bottom, 8)
                         
@@ -250,64 +266,7 @@ struct ContentView: View {
             .tag(1)
             
             VStack(alignment: .leading) {
-                Text("Other")
-                    .font(.title)
-                    .padding(.bottom, 8)
-                    .padding(.top, 32)
-                
-                Text("Deep Link:")
-                    .padding(.bottom, 8)
-                    .font(.system(size: 18))
-                
-                if let hiddenText = hiddenText {
-                    Text(hiddenText)
-                        .padding(.bottom, 8)
-                        .multilineTextAlignment(.center)
-                        .font(.system(size: 16))
-                } else {
-                    Text("<null>")
-                        .padding(.bottom, 8)
-                        .multilineTextAlignment(.center)
-                        .font(.system(size: 16))
-                }
-                
-                Text("Add the Input widget to your home screen. Press and hold on the widget to edit the input text. Finally tap on the widget to have the text be deep linked to here.")
-                    .padding(.bottom, 8)
-                    .font(.system(size: 16))
-                
-                Text("App Icons:")
-                    .padding(.bottom, 8)
-                    .font(.system(size: 18))
-                
-                Text("Updated to support the new iOS 26 rendering modes, including light, dark, clear, and tinted.")
-                    .padding(.bottom, 8)
-                    .font(.system(size: 16))
-                
-                Image("IconLight")
-                    .resizable()
-                    .aspectRatio(contentMode: .fit)
-                    .frame(height: 80)
-                    .padding(.bottom, 8)
-
-                Image("IconDark")
-                    .resizable()
-                    .aspectRatio(contentMode: .fit)
-                    .frame(height: 80)
-                    .padding(.bottom, 8)
-                
-                Image("IconTinted")
-                    .resizable()
-                    .aspectRatio(contentMode: .fit)
-                    .frame(height: 80)
-                    .padding(.bottom, 8)
-                
-                Spacer()
-            }
-            .padding([.leading, .trailing], 20)
-            .tag(2)
-            
-            VStack(alignment: .leading) {
-                Text("Location:")
+                Text("Location")
                     .font(.title)
                     .padding(.bottom, 8)
                     .padding(.top, 32)
@@ -327,22 +286,24 @@ struct ContentView: View {
                 MapView(coordinate: mapCoordinate ?? CLLocationCoordinate2D(latitude: locationManager.latitude, longitude: locationManager.longitude))
                     .frame(height: 350)
                     .cornerRadius(8)
-                    .padding(.bottom, 8)
+                    .padding(.bottom, 10)
                 
                 if !networkMonitor.isConnected {
                     Text("No Internet Connection")
                         .padding(.bottom, 8)
                         .font(.system(size: 16))
                 } else {
-                    Text("\(locationManager.locationString)")
-                        .padding(.bottom, 8)
-                        .font(.system(size: 16))
+                    ForEach(Array(locationManager.locationString.components(separatedBy: "\n").enumerated()), id: \.offset) { _, line in
+                        Text(line)
+                            .padding(.bottom, 8)
+                            .font(.system(size: 16))
+                    }
                 }
                 
                 Spacer()
             }
             .padding([.leading, .trailing], 20)
-            .tag(3)
+            .tag(2)
             .onAppear {
                 startLocationCheckTimer()
                 if shouldUpdateMap {
@@ -353,9 +314,154 @@ struct ContentView: View {
             .onDisappear {
                 stopLocationCheckTimer()
             }
+
+            VStack(alignment: .leading) {
+                Text("Input")
+                    .font(.title)
+                    .padding(.bottom, 8)
+                    .padding(.top, 32)
+                
+                Text("Deep Link:")
+                    .padding(.top, 16)
+                    .padding(.bottom, 8)
+                    .font(.system(size: 18))
+
+                if let hiddenText = hiddenText {
+                    Text(hiddenText)
+                        .padding(.bottom, 8)
+                        .multilineTextAlignment(.center)
+                        .font(.system(size: 16))
+                } else {
+                    Text("<null>")
+                        .padding(.bottom, 8)
+                        .multilineTextAlignment(.center)
+                        .font(.system(size: 16))
+                }
+
+                Text("Add the Input widget to your home screen. Press and hold on the widget to edit the input text. Finally tap on the widget to have the text be deep linked to here.")
+                    .padding(.bottom, 8)
+                    .font(.system(size: 16))
+                
+                Text("Notes:")
+                    .padding(.top, 16)
+                    .padding(.bottom, 8)
+                    .font(.system(size: 18))
+
+                Text("Type below and it appears live in the Notes widget on your home screen. This is the reverse of a deep link: instead of the widget sending text to the app, the app sends text to the widget.")
+                    .padding(.bottom, 8)
+                    .font(.system(size: 16))
+
+                TextField("Type a note…", text: $note)
+                    .padding(12)
+                    .background(Color(.secondarySystemBackground))
+                    .cornerRadius(8)
+                    .font(.system(size: 18))
+                    .submitLabel(.done)
+                    .onChange(of: note) { _, newValue in
+                        SharedStore.note = newValue
+                        WidgetCenter.shared.reloadTimelines(ofKind: SharedStore.notesWidgetKind)
+                    }
+
+                HStack {
+                    Button(action: { note = "" }) {
+                        Text("Clear")
+                            .font(.headline)
+                    }
+
+                    Spacer()
+
+                    Text("\(note.count) characters")
+                        .font(.system(size: 14))
+                        .foregroundColor(.secondary)
+                }
+                .padding(.top, 8)
+
+                Text("Add the Notes widget to your home screen to see it update. Tapping the widget brings you back to this page.")
+                    .padding(.top, 8)
+                    .font(.system(size: 16))
+
+                Spacer()
+            }
+            .padding([.leading, .trailing], 20)
+            .tag(3)
+            .onAppear {
+                note = SharedStore.note
+            }
+
+            VStack(alignment: .leading) {
+                Text("Other")
+                    .font(.title)
+                    .padding(.bottom, 8)
+                    .padding(.top, 32)
+
+                Text("App Icons:")
+                    .padding(.bottom, 8)
+                    .font(.system(size: 18))
+
+                Text("Updated to support the new iOS 26 rendering modes, including light, dark, clear, and tinted.")
+                    .padding(.bottom, 8)
+                    .font(.system(size: 16))
+
+                HStack(spacing: 16) {
+                    Image("IconLight")
+                        .resizable()
+                        .aspectRatio(contentMode: .fit)
+                        .frame(height: 80)
+
+                    Image("IconDark")
+                        .resizable()
+                        .aspectRatio(contentMode: .fit)
+                        .frame(height: 80)
+
+                    Image("IconTinted")
+                        .resizable()
+                        .aspectRatio(contentMode: .fit)
+                        .frame(height: 80)
+                }
+                .padding(.bottom, 16)
+
+                Text("API Keys:")
+                    .padding(.bottom, 8)
+                    .font(.system(size: 18))
+
+                Text("The Weather and GitHub widgets need your own free key. Press and hold the widget to paste it in.")
+                    .padding(.bottom, 8)
+                    .font(.system(size: 16))
+
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Weather - Sign up at [openweathermap.org](https://home.openweathermap.org/users/sign_up), subscribe to the free One Call API 3.0 plan (requires card), then copy your key from the API keys tab.")
+
+                    Text("GitHub - On [github.com](https://github.com/settings/tokens), generate a classic token with the `read:user` and `read:org` scopes and copy it as its only shown once, then paste it into the widget along with your username.")
+                }
+                .font(.system(size: 16))
+                .tint(.blue)
+                .padding(.bottom, 8)
+
+                Spacer()
+            }
+            .padding([.leading, .trailing], 20)
+            .tag(4)
         }
         .tabViewStyle(PageTabViewStyle(indexDisplayMode: .always))
+        .ignoresSafeArea(.keyboard, edges: .bottom)
         .onOpenURL { url in
+            if url.scheme == "weatherwidget" {
+                if url.host == "apple" {
+                    if let weatherURL = URL(string: "weather://") {
+                        UIApplication.shared.open(weatherURL)
+                    }
+                    return
+                }
+                selectedTab = 2
+                return
+            }
+
+            if url.scheme == "noteswidget" {
+                note = SharedStore.note
+                selectedTab = 3
+                return
+            }
+
             guard let urlComponents = URLComponents(url: url, resolvingAgainstBaseURL: false),
                   let queryItems = urlComponents.queryItems else {
                 return
@@ -364,8 +470,8 @@ struct ContentView: View {
             for queryItem in queryItems {
                 if queryItem.name == "text", let text = queryItem.value {
                     hiddenText = text.removingPercentEncoding
-                    selectedTab = 2
-                    
+                    selectedTab = 3
+
                     DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
                         hiddenText = nil
                     }
@@ -375,6 +481,9 @@ struct ContentView: View {
         .onAppear {
             setupPageControlAppearance()
             locationManager.checkLocationServices()
+            DispatchQueue.main.async {
+                _ = PreloadedMap.shared
+            }
         }
     }
     
@@ -395,34 +504,56 @@ struct ContentView: View {
     }
 }
 
-struct MapView: UIViewRepresentable {
-    var coordinate: CLLocationCoordinate2D
-    
-    func makeUIView(context: Context) -> MKMapView {
-        let mapView = MKMapView()
+final class PreloadedMap {
+    static let shared = PreloadedMap()
+    let mapView: MKMapView
+
+    private init() {
+        mapView = MKMapView()
         mapView.showsUserLocation = true
         mapView.showsUserTrackingButton = true
-        return mapView
     }
-    
+}
+
+struct MapView: UIViewRepresentable {
+    var coordinate: CLLocationCoordinate2D
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator()
+    }
+
+    func makeUIView(context: Context) -> MKMapView {
+        return PreloadedMap.shared.mapView
+    }
+
     func updateUIView(_ uiView: MKMapView, context: Context) {
         uiView.setRegion(MKCoordinateRegion(
             center: coordinate,
             span: MKCoordinateSpan(latitudeDelta: 0.1, longitudeDelta: 0.1)
-        ), animated: true)
+        ), animated: context.coordinator.didSetInitialRegion)
+        context.coordinator.didSetInitialRegion = true
+    }
+
+    class Coordinator {
+        var didSetInitialRegion = false
+    }
+}
+
+extension MKMapItem {
+    var neighborhood: String? {
+        placemark.subLocality
     }
 }
 
 extension CLLocation {
-    func fetchMoreLocationDetails(completion: @escaping (_ subLocality: String?, _ locality: String?, _ administrativeArea: String?, _ country: String?, _ error: Error?) -> Void) {
+    func fetchMoreLocationDetails(completion: @escaping (_ neighborhood: String?, _ cityWithContext: String?, _ regionName: String?, _ error: Error?) -> Void) {
         if let request = MKReverseGeocodingRequest(location: self) {
             request.getMapItems { mapItems, error in
-                let placemark = mapItems?.first?.placemark
+                let mapItem = mapItems?.first
                 completion(
-                    placemark?.subLocality,
-                    placemark?.locality,
-                    placemark?.administrativeArea,
-                    placemark?.country,
+                    mapItem?.neighborhood,
+                    mapItem?.addressRepresentations?.cityWithContext,
+                    mapItem?.addressRepresentations?.regionName,
                     error
                 )
             }

@@ -38,22 +38,28 @@ struct ClockEntry: TimelineEntry {
 }
 
 struct ClockWidgetEntryView: View {
+    @Environment(\.colorScheme) private var colorScheme
     var entry: ClockProvider.Entry
+
+    private var headerColor: Color { WidgetTheme.header(for: colorScheme, accent: .yellow) }
 
     var body: some View {
         VStack(spacing: 2) {
             Text("Time (AM/PM):")
+                .foregroundColor(headerColor)
             Text(Calendar.current.date(byAdding: .second, value: 1, to: entry.date) ?? entry.date, style: .time)
-            
+
             Text("Time (24hr):")
+                .foregroundColor(headerColor)
             Text("\(Calendar.current.date(byAdding: .second, value: 1, to: entry.date) ?? entry.date, formatter: Self.dateFormatter)")
-            
+
             Text("Seconds:")
+                .foregroundColor(headerColor)
             Text(Calendar.current.startOfDay(for: .now), style: .timer)
         }
         .font(.system(size: 16))
         .multilineTextAlignment(.center)
-        .containerBackground(.yellow.gradient, for: .widget)
+        .containerBackground(WidgetTheme.background(for: colorScheme, accent: .yellow), for: .widget)
         .foregroundColor(.white)
     }
 
@@ -72,8 +78,8 @@ struct ClockWidget: Widget {
         StaticConfiguration(kind: kind, provider: ClockProvider()) { entry in
             ClockWidgetEntryView(entry: entry)
         }
-        .configurationDisplayName("Clock")
-        .description("Display a clock that shows the time in various formats.")
+        .configurationDisplayName("Clock 2")
+        .description("Display digital clocks shown in various formats.")
         .supportedFamilies([.systemSmall])
     }
 }

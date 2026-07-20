@@ -37,11 +37,13 @@ struct InputEntry: TimelineEntry {
 }
 
 struct InputWidgetEntryView: View {
+    @Environment(\.colorScheme) private var colorScheme
     var entry: InputProvider.Entry
 
     var body: some View {
         VStack(spacing: 6) {
             Text("Input:")
+                .foregroundColor(WidgetTheme.header(for: colorScheme, accent: .purple))
             Text(entry.configuration.input)
             VStack {
                 Text("Press and hold on the widget to edit the input text.")
@@ -49,9 +51,10 @@ struct InputWidgetEntryView: View {
                 Text("Tap on the widget to have the text be deep linked.")
                     .font(.system(size: 12))
             }
+            .foregroundColor(.white.opacity(0.7))
         }
         .font(.system(size: 24))
-        .containerBackground(.indigo.gradient, for: .widget)
+        .containerBackground(WidgetTheme.background(for: colorScheme, accent: .purple), for: .widget)
         .foregroundColor(.white)
     }
 }
@@ -78,13 +81,6 @@ extension ConfigurationAppIntent {
     }
 }
 
-/*
-#Preview(as: .systemSmall) {
-    Widgets()
-} timeline: {
-    SimpleEntry(date: .now, configuration: .def)
-}
-*/
  
 struct InputWidget_Previews: PreviewProvider {
     static var previews: some View {

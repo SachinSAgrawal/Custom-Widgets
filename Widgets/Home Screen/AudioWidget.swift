@@ -12,7 +12,6 @@ import OSLog
 import AppIntents
 
 enum Sound: String {
-    case main
     case song
 
     var url: URL {
@@ -152,22 +151,24 @@ struct AudioWidgetEntry: TimelineEntry {
 }
 
 struct AudioWidgetEntryView: View {
+    @Environment(\.colorScheme) private var colorScheme
     var entry: AudioWidgetEntry
 
     var body: some View {
         VStack(alignment: .leading) {
             Text("Audio Player")
                 .font(.headline)
-            
+                .foregroundColor(WidgetTheme.header(for: colorScheme, accent: .pink))
+
             Spacer()
-            
+
             albumArtistView()
-            
+
             Spacer()
-            
+
             AudioWidgetButtonsView()
         }
-        .containerBackground(.red.gradient, for: .widget)
+        .containerBackground(WidgetTheme.background(for: colorScheme, accent: .pink), for: .widget)
         .foregroundColor(.white)
     }
 }
@@ -208,9 +209,8 @@ struct albumArtistView: View {
                     .frame(width: 40, height: 40)
                     .padding(.leading, 2)
                     .cornerRadius(2)
-            }
-            
-            if renderingMode == .accented {
+            } else {
+                // Desaturate the artwork in tinted mode so it composites into the tint instead of disappearing
                 Image("albumcover")
                     .resizable()
                     .widgetAccentedRenderingMode(.desaturated)
@@ -218,7 +218,7 @@ struct albumArtistView: View {
                     .padding(.leading, 2)
                     .cornerRadius(2)
             }
-            
+
             VStack(alignment: .leading, spacing: 2) {
                 Text("Never Gonna Give You Up")
                     .font(.system(size: 12))

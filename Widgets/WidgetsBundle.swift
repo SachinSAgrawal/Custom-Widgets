@@ -13,12 +13,17 @@ struct WidgetsBundle: WidgetBundle {
     var body: some Widget {
         AudioWidget()
         CountWidget()
+        AnalogWidget()
         ClockWidget()
         TimerWidget()
+        BirthdayWidget()
         MonthWidget()
+        ProgressWidget()
         InputWidget()
+        NotesWidget()
+        GitHubWidget()
         ImageWidget()
-        
+
         WeatherWidget()
     }
 }

@@ -54,16 +54,17 @@ struct MonthWidgetEntryView: View {
     var entry: MonthProvider.Entry
 
     private let daysOfWeek = Calendar.current.shortWeekdaySymbols
-    
+
     @Environment(\.widgetRenderingMode) var renderingMode
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         let cellWidth = 14.0
-        
+
         VStack(alignment: .leading, spacing: 2) {
             Text(entry.date.formatted(.dateTime.year().month(.wide)))
                 .font(.system(size: 12, weight: .bold))
-                .foregroundColor(.white)
+                .foregroundColor(WidgetTheme.header(for: colorScheme, accent: .blue))
                 .padding(.bottom, 6)
             
             LazyVGrid(columns: Array(repeating: GridItem(.fixed(cellWidth), spacing: 5), count: 7), spacing: 5) {
@@ -97,7 +98,7 @@ struct MonthWidgetEntryView: View {
             .padding(0)
         }
         .padding()
-        .containerBackground(.blue.gradient, for: .widget)
+        .containerBackground(WidgetTheme.background(for: colorScheme, accent: .blue), for: .widget)
     }
 }
 
@@ -109,7 +110,7 @@ struct MonthWidget: Widget {
             MonthWidgetEntryView(entry: entry)
         }
         .configurationDisplayName("Calendar")
-        .description("Displays the current month with dates.")
+        .description("Display the current month with dates.")
         .supportedFamilies([.systemSmall])
     }
 }

@@ -77,16 +77,17 @@ struct TimerWidgetEntryView: View {
     var entry: TimerProvider.Entry
 
     @Environment(\.widgetRenderingMode) var renderingMode
-    
+    @Environment(\.colorScheme) private var colorScheme
+
     var body: some View {
         VStack {
             Text("Timer:")
-                .foregroundStyle(.white)
+                .foregroundStyle(WidgetTheme.header(for: colorScheme, accent: .green))
             contentView
         }
         .multilineTextAlignment(.center)
         .font(.system(size: 30))
-        .containerBackground(.green.gradient, for: .widget)
+        .containerBackground(WidgetTheme.background(for: colorScheme, accent: .green), for: .widget)
     }
 
     @ViewBuilder
