@@ -14,7 +14,7 @@ Some of the widgets are heavily inspired by [pawello2222's](https://github.com/p
 
 ## Usage
 If you would like to use the weather widget, you will need your own OpenWeatherMap API token. You can get one [here](https://home.openweathermap.org/subscriptions/unauth_subscribe/onecall_30/base), which allows for up to free 1000 calls a day, and any additional calls are very cheap. However, 1000 calls is more than this app will ever make, given that it only updates every half an hour for a max of 50 times a day. Also, you must ensure this app and widgets have access to your location such that the weather widget can display the local weather. If the app is unable to determine your location, it will just fall back to New York City. You should be prompted to share your location with the app upon the first install. <br>
-If you would like to use the GitHub widget, you will need your own GitHub classic token. On GitHub, go to settings, then developer settings, and finally personal access tokens. Generate a classic token with the `read:user` and `read:org` scopes and copy it as its only shown once. I am assuming you already have an account as you are currently viewing this repository. If no token is provided, or an incorrect username is entered, this widget will not function properly. 
+If you would like to use the GitHub widget, you will need your own GitHub classic token. On GitHub, go to settings, then developer settings, and finally personal access tokens. Generate a classic token with the `read:user` and `read:org` scopes and copy it as its only shown once. I am assuming you already have an account as you are currently viewing this repository. If no token is provided, or an incorrect username is entered, this widget will not function properly. <br>
 The app itself does not have a ton of functionality. There are five pages that you can swipe between, the first of which is a list of all the widgets and a brief overview of their functionalities. Please see the list below for the full details and functionalities of each specific widget. The second screen is a brief tutorial on how to add widgets to your home screen, with a link to Apple's full guide as well. The third screen has your current location, including latitude, longitude, and accuracy. There is a large map, with the place name using the reverse geolocation API underneath. The fourth screen is where the text that can be deep linked will be displayed and where text for the notes widget can be entered. The last screen has miscellaneous information, including the app icons in their different rendering modes, and brief instructions for both API keys.
 
 ## List
@@ -51,10 +51,10 @@ I know that I said I wouldn't update this app more, but I did anyway, either bec
 * You no longer need to manually input your OpenWeatherMap API key into the code, as it can now be set using App Intents in the same menu as the weather unit and location.
 
 #### July 2026
-* Four new widgets have been added and are detailed about above.
-* Page layout has been updated to include infomation about the API keys as well as contain a dedicated section for (reverse) deep linking.
+* Five new widgets have been added and are detailed about above.
 * All widegts now support dark mode and will adapt automatically.
 * Fixed the known bug and completed the to-do list, which was nagging me.
+* Page layout has been updated to include infomation about the API keys as well as contain a dedicated section for (reverse) deep linking.
 
 ## Installation
 1. Clone this repository or download it as a zip folder and uncompress it.
