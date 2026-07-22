@@ -7,12 +7,10 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		0357692A2C3A18D900A00DAA /* main.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 039D99452C3A12AF00690CAD /* main.mp3 */; };
 		035769342C3A2B6300A00DAA /* AudioWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 035769312C3A1BD600A00DAA /* AudioWidget.swift */; };
 		035769352C3A2B6300A00DAA /* AudioWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 035769312C3A1BD600A00DAA /* AudioWidget.swift */; };
 		035769382C3A2C0000A00DAA /* song.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 035769372C3A2C0000A00DAA /* song.mp3 */; };
 		035769392C3A2C0000A00DAA /* song.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 035769372C3A2C0000A00DAA /* song.mp3 */; };
-		039D99462C3A12AF00690CAD /* main.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 039D99452C3A12AF00690CAD /* main.mp3 */; };
 		03C2E8432E0AF97000DCFD46 /* Widgets.icon in Resources */ = {isa = PBXBuildFile; fileRef = 03C2E8422E0AF97000DCFD46 /* Widgets.icon */; };
 		03C8674D2C399B49001FEDCB /* CountWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03C8674C2C399B49001FEDCB /* CountWidget.swift */; };
 		03E6E7D02C4744FF004AD1F9 /* screenshot3.png in Resources */ = {isa = PBXBuildFile; fileRef = 03E6E7CB2C4744FF004AD1F9 /* screenshot3.png */; };
@@ -42,6 +40,18 @@
 		03F318B82C2A491D0062A966 /* MonthWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03F318B62C2A491D0062A966 /* MonthWidget.swift */; };
 		03F318C52C2A73240062A966 /* WeatherWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03F318C42C2A73240062A966 /* WeatherWidget.swift */; };
 		03F318C62C2A73240062A966 /* WeatherWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03F318C42C2A73240062A966 /* WeatherWidget.swift */; };
+		0AB1000000000000000B0002 /* BirthdayWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AB1000000000000000B0001 /* BirthdayWidget.swift */; };
+		0AB1000000000000000B0003 /* BirthdayWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AB1000000000000000B0001 /* BirthdayWidget.swift */; };
+		0AB1000000000000000B0012 /* GitHubWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AB1000000000000000B0011 /* GitHubWidget.swift */; };
+		0AB1000000000000000B0013 /* GitHubWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AB1000000000000000B0011 /* GitHubWidget.swift */; };
+		0AB1000000000000000B0022 /* WidgetTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AB1000000000000000B0021 /* WidgetTheme.swift */; };
+		0AB1000000000000000B0023 /* WidgetTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AB1000000000000000B0021 /* WidgetTheme.swift */; };
+		0AB1000000000000000B0032 /* SharedStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AB1000000000000000B0031 /* SharedStore.swift */; };
+		0AB1000000000000000B0033 /* SharedStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AB1000000000000000B0031 /* SharedStore.swift */; };
+		0AB1000000000000000B0042 /* NotesWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AB1000000000000000B0041 /* NotesWidget.swift */; };
+		0AB1000000000000000B0043 /* NotesWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AB1000000000000000B0041 /* NotesWidget.swift */; };
+		0AB1000000000000000B0053 /* AnalogWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AB1000000000000000B0051 /* AnalogWidget.swift */; };
+		0AB1000000000000000B0083 /* ProgressWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AB1000000000000000B0081 /* ProgressWidget.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -71,7 +81,6 @@
 /* Begin PBXFileReference section */
 		035769312C3A1BD600A00DAA /* AudioWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioWidget.swift; sourceTree = "<group>"; };
 		035769372C3A2C0000A00DAA /* song.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = song.mp3; sourceTree = "<group>"; };
-		039D99452C3A12AF00690CAD /* main.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = main.mp3; sourceTree = "<group>"; };
 		039D99492C3A13A800690CAD /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		03C2E8422E0AF97000DCFD46 /* Widgets.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = Widgets.icon; sourceTree = "<group>"; };
 		03C8674C2C399B49001FEDCB /* CountWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CountWidget.swift; sourceTree = "<group>"; };
@@ -99,6 +108,15 @@
 		03F318B32C2A490C0062A966 /* ImageWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageWidget.swift; sourceTree = "<group>"; };
 		03F318B62C2A491D0062A966 /* MonthWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MonthWidget.swift; sourceTree = "<group>"; };
 		03F318C42C2A73240062A966 /* WeatherWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeatherWidget.swift; sourceTree = "<group>"; };
+		0AB1000000000000000B0001 /* BirthdayWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BirthdayWidget.swift; sourceTree = "<group>"; };
+		0AB1000000000000000B0011 /* GitHubWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GitHubWidget.swift; sourceTree = "<group>"; };
+		0AB1000000000000000B0021 /* WidgetTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetTheme.swift; sourceTree = "<group>"; };
+		0AB1000000000000000B0031 /* SharedStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedStore.swift; sourceTree = "<group>"; };
+		0AB1000000000000000B0041 /* NotesWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotesWidget.swift; sourceTree = "<group>"; };
+		0AB1000000000000000B0051 /* AnalogWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalogWidget.swift; sourceTree = "<group>"; };
+		0AB1000000000000000B0081 /* ProgressWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressWidget.swift; sourceTree = "<group>"; };
+		0AB1000000000000000B0061 /* CustomWidgets.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = CustomWidgets.entitlements; sourceTree = "<group>"; };
+		0AB1000000000000000B0071 /* Widgets.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Widgets.entitlements; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -124,7 +142,6 @@
 		035769362C3A2BB500A00DAA /* Resources */ = {
 			isa = PBXGroup;
 			children = (
-				039D99452C3A12AF00690CAD /* main.mp3 */,
 				035769372C3A2C0000A00DAA /* song.mp3 */,
 			);
 			path = Resources;
@@ -158,6 +175,7 @@
 			isa = PBXGroup;
 			children = (
 				039D99492C3A13A800690CAD /* Info.plist */,
+				0AB1000000000000000B0061 /* CustomWidgets.entitlements */,
 				03F3182C2C29F89A0062A966 /* CustomWidgetsApp.swift */,
 				03F3182E2C29F89A0062A966 /* ContentView.swift */,
 				03F318882C2A09D50062A966 /* LaunchScreen.storyboard */,
@@ -189,12 +207,15 @@
 			isa = PBXGroup;
 			children = (
 				03F318962C2A0A940062A966 /* WidgetsBundle.swift */,
+				0AB1000000000000000B0021 /* WidgetTheme.swift */,
+				0AB1000000000000000B0031 /* SharedStore.swift */,
 				03F3189A2C2A0A940062A966 /* AppIntent.swift */,
 				03F318B92C2A4A210062A966 /* Home Screen */,
 				03F318BA2C2A4A2B0062A966 /* Lock Screen */,
 				035769362C3A2BB500A00DAA /* Resources */,
 				03F3189C2C2A0A950062A966 /* Assets.xcassets */,
 				03F3189E2C2A0A950062A966 /* Info.plist */,
+				0AB1000000000000000B0071 /* Widgets.entitlements */,
 			);
 			path = Widgets;
 			sourceTree = "<group>";
@@ -209,6 +230,11 @@
 				03F318B62C2A491D0062A966 /* MonthWidget.swift */,
 				03F318982C2A0A940062A966 /* InputWidget.swift */,
 				03F318B32C2A490C0062A966 /* ImageWidget.swift */,
+				0AB1000000000000000B0001 /* BirthdayWidget.swift */,
+				0AB1000000000000000B0011 /* GitHubWidget.swift */,
+				0AB1000000000000000B0041 /* NotesWidget.swift */,
+				0AB1000000000000000B0051 /* AnalogWidget.swift */,
+				0AB1000000000000000B0081 /* ProgressWidget.swift */,
 			);
 			path = "Home Screen";
 			sourceTree = "<group>";
@@ -308,7 +334,6 @@
 				03E6E7D32C4744FF004AD1F9 /* screenshot1.png in Resources */,
 				03E6E7D02C4744FF004AD1F9 /* screenshot3.png in Resources */,
 				03F318312C29F89C0062A966 /* Assets.xcassets in Resources */,
-				0357692A2C3A18D900A00DAA /* main.mp3 in Resources */,
 				03E6E7D22C4744FF004AD1F9 /* README.md in Resources */,
 				03C2E8432E0AF97000DCFD46 /* Widgets.icon in Resources */,
 				03E6E7D42C4744FF004AD1F9 /* screenshot2.png in Resources */,
@@ -321,7 +346,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				03F3189D2C2A0A950062A966 /* Assets.xcassets in Resources */,
-				039D99462C3A12AF00690CAD /* main.mp3 in Resources */,
 				035769392C3A2C0000A00DAA /* song.mp3 in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -341,6 +365,11 @@
 				03F318B42C2A490C0062A966 /* ImageWidget.swift in Sources */,
 				03F3182D2C29F89A0062A966 /* CustomWidgetsApp.swift in Sources */,
 				03F318B12C2A3AE50062A966 /* TimerWidget.swift in Sources */,
+				0AB1000000000000000B0003 /* BirthdayWidget.swift in Sources */,
+				0AB1000000000000000B0013 /* GitHubWidget.swift in Sources */,
+				0AB1000000000000000B0023 /* WidgetTheme.swift in Sources */,
+				0AB1000000000000000B0032 /* SharedStore.swift in Sources */,
+				0AB1000000000000000B0042 /* NotesWidget.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -358,6 +387,13 @@
 				03F318992C2A0A940062A966 /* InputWidget.swift in Sources */,
 				03F318B82C2A491D0062A966 /* MonthWidget.swift in Sources */,
 				03F3189B2C2A0A940062A966 /* AppIntent.swift in Sources */,
+				0AB1000000000000000B0002 /* BirthdayWidget.swift in Sources */,
+				0AB1000000000000000B0012 /* GitHubWidget.swift in Sources */,
+				0AB1000000000000000B0022 /* WidgetTheme.swift in Sources */,
+				0AB1000000000000000B0033 /* SharedStore.swift in Sources */,
+				0AB1000000000000000B0043 /* NotesWidget.swift in Sources */,
+				0AB1000000000000000B0053 /* AnalogWidget.swift in Sources */,
+				0AB1000000000000000B0083 /* ProgressWidget.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -536,6 +572,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
+				CODE_SIGN_ENTITLEMENTS = CustomWidgets/CustomWidgets.entitlements;
 				PRODUCT_BUNDLE_IDENTIFIER = SachinAgrawal.CustomWidgets;
 				PRODUCT_NAME = "Custom Widgets";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -582,6 +619,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
+				CODE_SIGN_ENTITLEMENTS = CustomWidgets/CustomWidgets.entitlements;
 				PRODUCT_BUNDLE_IDENTIFIER = SachinAgrawal.CustomWidgets;
 				PRODUCT_NAME = "Custom Widgets";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -599,6 +637,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = LP92N2QT42;
@@ -617,8 +656,10 @@
 					"@executable_path/../../Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
+				CODE_SIGN_ENTITLEMENTS = Widgets/Widgets.entitlements;
 				PRODUCT_BUNDLE_IDENTIFIER = SachinAgrawal.CustomWidgets.Widgets;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
 				SKIP_INSTALL = YES;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
@@ -631,6 +672,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = LP92N2QT42;
@@ -649,8 +691,10 @@
 					"@executable_path/../../Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
+				CODE_SIGN_ENTITLEMENTS = Widgets/Widgets.entitlements;
 				PRODUCT_BUNDLE_IDENTIFIER = SachinAgrawal.CustomWidgets.Widgets;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
 				SKIP_INSTALL = YES;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
