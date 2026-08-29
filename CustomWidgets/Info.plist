@@ -2,6 +2,30 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>weather</string>
+	</array>
+	<key>UIAppFonts</key>
+	<array>
+		<string>AnimFont0-Regular.ttf</string>
+		<string>AnimFont1-Regular.ttf</string>
+		<string>AnimFont2-Regular.ttf</string>
+		<string>AnimFont3-Regular.ttf</string>
+		<string>AnimFont4-Regular.ttf</string>
+		<string>AnimFont5-Regular.ttf</string>
+		<string>AnimFont6-Regular.ttf</string>
+		<string>AnimFont7-Regular.ttf</string>
+		<string>AnimFont8-Regular.ttf</string>
+		<string>AnimFont9-Regular.ttf</string>
+		<string>AnimFont10-Regular.ttf</string>
+		<string>AnimFont11-Regular.ttf</string>
+		<string>AnimFont12-Regular.ttf</string>
+		<string>AnimFont13-Regular.ttf</string>
+		<string>AnimFont14-Regular.ttf</string>
+		<string>AnimFont15-Regular.ttf</string>
+		<string>AnimBlink-Regular.ttf</string>
+	</array>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>audio</string>

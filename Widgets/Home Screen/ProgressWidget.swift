@@ -18,22 +18,19 @@ struct ProgressProvider: TimelineProvider {
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<ProgressEntry>) -> Void) {
-        // Refresh every 15 minutes so the "Today" bar keeps creeping forward
-        var entries: [ProgressEntry] = []
+        // Refresh every 15 minutes so the day bar keeps creeping forward
         let currentDate = Date()
-        for minuteOffset in stride(from: 0, to: 60, by: 15) {
-            let entryDate = Calendar.current.date(byAdding: .minute, value: minuteOffset, to: currentDate)!
-            entries.append(ProgressEntry(date: entryDate))
+        let entries = stride(from: 0, to: 60, by: 15).map {
+            ProgressEntry(date: currentDate.addingTimeInterval(Double($0) * 60))
         }
-        let timeline = Timeline(entries: entries, policy: .atEnd)
-        completion(timeline)
+        completion(Timeline(entries: entries, policy: .atEnd))
     }
 }
 
 struct ProgressEntry: TimelineEntry {
     let date: Date
 
-    // Fraction (0...1) elapsed through the calendar component containing this entry's date
+    // Measure how far this entry's date has moved through the given calendar component
     func fraction(through component: Calendar.Component) -> Double {
         let calendar = Calendar.current
         guard let interval = calendar.dateInterval(of: component, for: date) else { return 0 }
@@ -44,6 +41,7 @@ struct ProgressEntry: TimelineEntry {
     }
 }
 
+// Draw one labeled bar with its percentage in a fixed width column
 private struct ProgressRow: View {
     let label: String
     let fraction: Double
@@ -73,14 +71,15 @@ private struct ProgressRow: View {
     }
 }
 
+// Stack the four spans from shortest to longest
 struct ProgressWidgetEntryView: View {
     @Environment(\.colorScheme) private var colorScheme
     var entry: ProgressProvider.Entry
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Progress:")
-                .font(.system(size: 24))
+            Text("Progress")
+                .font(.system(size: 20, weight: .bold))
                 .foregroundColor(WidgetTheme.header(for: colorScheme, accent: .indigo))
 
             VStack(spacing: 6) {

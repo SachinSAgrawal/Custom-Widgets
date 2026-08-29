@@ -7,24 +7,34 @@
 
 import WidgetKit
 import SwiftUI
+import AppIntents
 
+// Back the Input widget's edit sheet with a single text parameter
+struct InputConfigurationIntent: WidgetConfigurationIntent {
+    static var title: LocalizedStringResource = "Input"
+    static var description = IntentDescription("Input text that can be displayed in the widget.")
+
+    // Hold the text the user types when editing the widget
+    @Parameter(title: "Input", default: "Default")
+    var input: String
+}
+
+// Read the text off the configuration intent rather than out of storage
 struct InputProvider: AppIntentTimelineProvider {
     func placeholder(in context: Context) -> InputEntry {
-        InputEntry(date: Date(), configuration: ConfigurationAppIntent())
+        InputEntry(date: Date(), configuration: InputConfigurationIntent())
     }
 
-    func snapshot(for configuration: ConfigurationAppIntent, in context: Context) async -> InputEntry {
+    func snapshot(for configuration: InputConfigurationIntent, in context: Context) async -> InputEntry {
         InputEntry(date: Date(), configuration: configuration)
     }
     
-    func timeline(for configuration: ConfigurationAppIntent, in context: Context) async -> Timeline<InputEntry> {
-        var entries: [InputEntry] = []
-
+    func timeline(for configuration: InputConfigurationIntent, in context: Context) async -> Timeline<InputEntry> {
         let currentDate = Date()
-        for hourOffset in 0 ..< 5 {
-            let entryDate = Calendar.current.date(byAdding: .hour, value: hourOffset, to: currentDate)!
-            let entry = InputEntry(date: entryDate, configuration: configuration)
-            entries.append(entry)
+
+        // Pad out five hourly entries so the widget stays alive between edits
+        let entries = (0 ..< 5).map {
+            InputEntry(date: currentDate.addingTimeInterval(Double($0) * 3600), configuration: configuration)
         }
 
         return Timeline(entries: entries, policy: .atEnd)
@@ -33,39 +43,55 @@ struct InputProvider: AppIntentTimelineProvider {
 
 struct InputEntry: TimelineEntry {
     let date: Date
-    let configuration: ConfigurationAppIntent
+    let configuration: InputConfigurationIntent
 }
 
+// Show the configured text with how to edit it and how to deep link it
 struct InputWidgetEntryView: View {
     @Environment(\.colorScheme) private var colorScheme
     var entry: InputProvider.Entry
 
     var body: some View {
-        VStack(spacing: 6) {
-            Text("Input:")
+        VStack(alignment: .leading, spacing: 6) {
+            Text("Input")
+                .font(.system(size: 20, weight: .bold))
                 .foregroundColor(WidgetTheme.header(for: colorScheme, accent: .purple))
+
             Text(entry.configuration.input)
-            VStack {
-                Text("Press and hold on the widget to edit the input text.")
-                    .font(.system(size: 12))
-                Text("Tap on the widget to have the text be deep linked.")
-                    .font(.system(size: 12))
-            }
-            .foregroundColor(.white.opacity(0.7))
+                .font(.system(size: 16))
+                .multilineTextAlignment(.center)
+                .minimumScaleFactor(0.6)
+                .lineLimit(5)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+
+            Text("Hold to edit the text, or tap to deep link it.")
+                .font(.system(size: 12))
+                .foregroundColor(.white.opacity(0.7))
         }
-        .font(.system(size: 24))
+        .padding(4)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .containerBackground(WidgetTheme.background(for: colorScheme, accent: .purple), for: .widget)
         .foregroundColor(.white)
     }
 }
 
+// Send the configured text to the app through a percent encoded deep link
 struct InputWidget: Widget {
     let kind: String = "InputWidget"
 
+    // Let URLComponents do the escaping since urlQueryAllowed leaves an ampersand to split the query in two
+    private static func deepLink(for text: String) -> URL? {
+        var components = URLComponents()
+        components.scheme = "inputwidget"
+        components.host = "show"
+        components.queryItems = [URLQueryItem(name: "text", value: text)]
+        return components.url
+    }
+
     var body: some WidgetConfiguration {
-        AppIntentConfiguration(kind: kind, intent: ConfigurationAppIntent.self, provider: InputProvider()) { entry in
+        AppIntentConfiguration(kind: kind, intent: InputConfigurationIntent.self, provider: InputProvider()) { entry in
             InputWidgetEntryView(entry: entry)
-                .widgetURL(URL(string: "inputwidget://show?text=\(entry.configuration.input.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? "")")!)
+                .widgetURL(Self.deepLink(for: entry.configuration.input))
         }
         .configurationDisplayName("Input")
         .description("Displays inputted text that can be deep linked.")
@@ -73,9 +99,10 @@ struct InputWidget: Widget {
     }
 }
 
-extension ConfigurationAppIntent {
-    fileprivate static var def: ConfigurationAppIntent {
-        let intent = ConfigurationAppIntent()
+// Give previews a filled in intent since the real one arrives from the system
+extension InputConfigurationIntent {
+    fileprivate static var def: InputConfigurationIntent {
+        let intent = InputConfigurationIntent()
         intent.input = "Default"
         return intent
     }

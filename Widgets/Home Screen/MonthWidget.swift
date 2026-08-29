@@ -8,6 +8,7 @@
 import WidgetKit
 import SwiftUI
 
+// Rebuild the grid on every reload so the highlighted day follows the date
 struct MonthProvider: TimelineProvider {
     func placeholder(in context: Context) -> MonthEntry {
         MonthEntry(date: Date(), monthDates: generateMonthDates())
@@ -25,72 +26,81 @@ struct MonthProvider: TimelineProvider {
         completion(timeline)
     }
 
-    func generateMonthDates() -> [Date] {
+    // Lay the month out as a flat list the grid can walk in order where nil is a leading blank
+    func generateMonthDates() -> [Date?] {
         let calendar = Calendar.current
         let currentDate = Date()
-        guard let range = calendar.range(of: .day, in: .month, for: currentDate),
-              let firstDayOfMonth = calendar.date(from: calendar.dateComponents([.year, .month], from: currentDate)),
-              let firstWeekday = calendar.dateComponents([.weekday], from: firstDayOfMonth).weekday else {
+        guard let firstDayOfMonth = calendar.date(from: calendar.dateComponents([.year, .month], from: currentDate)),
+              let range = calendar.range(of: .day, in: .month, for: firstDayOfMonth) else {
             return []
         }
-        
-        let monthDates = range.compactMap { day -> Date? in
-            var components = calendar.dateComponents([.year, .month], from: currentDate)
-            components.day = day
-            return calendar.date(from: components)
-        }
-        
-        let offsetDates = Array(repeating: Date.distantPast, count: firstWeekday - calendar.firstWeekday) + monthDates
-        return offsetDates
+
+        let monthDates = range.compactMap { calendar.date(byAdding: .day, value: $0 - 1, to: firstDayOfMonth) }
+
+        // Pad the front so the first day lands under its weekday whenever the locale starts the week late
+        let weekday = calendar.component(.weekday, from: firstDayOfMonth)
+        let leading = (weekday - calendar.firstWeekday + 7) % 7
+        return Array(repeating: nil, count: leading) + monthDates
     }
 }
 
 struct MonthEntry: TimelineEntry {
     let date: Date
-    let monthDates: [Date]
+    let monthDates: [Date?]
 }
 
+// Draw the month as a seven column grid with today picked out
 struct MonthWidgetEntryView: View {
     var entry: MonthProvider.Entry
 
-    private let daysOfWeek = Calendar.current.shortWeekdaySymbols
+    // Rotate the symbols since shortWeekdaySymbols is always Sunday first however the locale starts its week
+    private let daysOfWeek: [String] = {
+        let calendar = Calendar.current
+        let offset = calendar.firstWeekday - 1
+        let symbols = calendar.shortWeekdaySymbols
+        return Array(symbols[offset...] + symbols[..<offset])
+    }()
 
     @Environment(\.widgetRenderingMode) var renderingMode
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         let cellWidth = 14.0
+        let calendar = Calendar.current
 
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: 1) {
             Text(entry.date.formatted(.dateTime.year().month(.wide)))
-                .font(.system(size: 12, weight: .bold))
+                .font(.system(size: 13, weight: .bold))
                 .foregroundColor(WidgetTheme.header(for: colorScheme, accent: .blue))
-                .padding(.bottom, 6)
+                .padding(.bottom, 4)
             
             LazyVGrid(columns: Array(repeating: GridItem(.fixed(cellWidth), spacing: 5), count: 7), spacing: 5) {
-                ForEach(daysOfWeek, id: \.self) { day in
-                    
-                    let isWeekend = day.hasPrefix("S")
-                    
+                ForEach(Array(daysOfWeek.enumerated()), id: \.offset) { index, day in
+
+                    // Name the weekday this column stands for so the dimming matches the dates below
+                    let weekday = (calendar.firstWeekday - 1 + index) % 7 + 1
+                    let isWeekend = weekday == 1 || weekday == 7
+
                     Text(day.prefix(1))
                         .foregroundColor(.white)
                         .opacity(isWeekend ? 0.6 : 1.0)
+                        .padding(.bottom, -1)
                 }
                 
-                ForEach(entry.monthDates, id: \.self) { date in
-                    if Calendar.current.isDate(date, equalTo: Date.distantPast, toGranularity: .day) {
-                        Text("")
-                            .frame(maxWidth: cellWidth, maxHeight: .infinity)
-                    } else {
-                        let weekday = Calendar.current.component(.weekday, from: date)
+                ForEach(Array(entry.monthDates.enumerated()), id: \.offset) { _, date in
+                    if let date {
+                        let weekday = calendar.component(.weekday, from: date)
                         let isWeekend = weekday == 1 || weekday == 7
-                        
-                        Text("\(Calendar.current.component(.day, from: date))")
+
+                        Text("\(calendar.component(.day, from: date))")
                             .frame(maxWidth: cellWidth, maxHeight: .infinity)
-                            .background(Calendar.current.isDate(date, inSameDayAs: entry.date) ? renderingMode == .fullColor ? Color.gray : Color.white.opacity(0.4) : Color.clear)
+                            .background(calendar.isDate(date, inSameDayAs: entry.date) ? renderingMode == .fullColor ? Color.gray : Color.white.opacity(0.4) : Color.clear)
                             .cornerRadius(2)
                             .foregroundColor(Color.white)
                             .opacity(isWeekend ? 0.6 : 1.0)
+                    } else {
+                        Text("")
+                            .frame(maxWidth: cellWidth, maxHeight: .infinity)
                     }
                 }
             }

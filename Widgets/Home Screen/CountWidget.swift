@@ -9,6 +9,7 @@ import SwiftUI
 import WidgetKit
 import AppIntents
 
+// Read the counter out of defaults each time an intent asks for a reload
 struct CountProvider: TimelineProvider {
     func placeholder(in context: Context) -> CountEntry {
         .placeholder
@@ -20,9 +21,9 @@ struct CountProvider: TimelineProvider {
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<CountEntry>) -> Void) {
         let id = EventCounter.placeholder.id
-        let key = CounterDefaultKey.eventCounter(id: id)
-        let value = UserDefaults.standard.integer(forKey: key)
-        let entry = CountEntry(counter: .init(id: id, value: value))
+        let entry = CountEntry(counter: .init(id: id, value: EventCounter.storedValue(id: id)))
+
+        // Never expire since the buttons are what trigger the next reload
         completion(.init(entries: [entry], policy: .never))
     }
 }
@@ -36,6 +37,7 @@ struct CountEntry: TimelineEntry {
     }
 }
 
+// Show the running count with the two buttons that drive it
 struct CountWidgetEntryView: View {
     @Environment(\.colorScheme) private var colorScheme
     let entry: CountEntry
@@ -101,6 +103,7 @@ struct CountWidgetPreviews: PreviewProvider {
     }
 }
 
+// Model one counter so the widget and its intents agree on the identity
 struct EventCounter: Identifiable {
     var id: Int
     var value: Int
@@ -108,21 +111,32 @@ struct EventCounter: Identifiable {
     static var placeholder: Self {
         .init(id: 1, value: 1)
     }
+
+    // Keep the read and the write together since every caller reaches for the same key
+    static func storedValue(id: Int) -> Int {
+        SharedStore.defaults.integer(forKey: CounterDefaultKey.eventCounter(id: id))
+    }
+
+    static func store(_ value: Int, id: Int) {
+        SharedStore.defaults.set(value, forKey: CounterDefaultKey.eventCounter(id: id))
+    }
 }
 
+// Pin the title to the leading edge above the counter
 struct CountWidgetHeaderView: View {
     var title: LocalizedStringResource
 
     var body: some View {
         HStack {
             Text(title)
-                .font(.headline)
+                .font(.system(size: 17, weight: .bold))
                 .fixedSize()
             Spacer(minLength: 0)
         }
     }
 }
 
+// Bump the stored count and let WidgetKit redraw from it
 struct CountWidgetIncreaseIntent: AppIntent {
     static var title: LocalizedStringResource = "Increase Event Counter"
 
@@ -136,12 +150,13 @@ struct CountWidgetIncreaseIntent: AppIntent {
     init() {}
 
     func perform() async throws -> some IntentResult {
-        let key = CounterDefaultKey.eventCounter(id: counter.id)
-        UserDefaults.standard.set(counter.value + 1, forKey: key)
+        EventCounter.store(counter.value + 1, id: counter.id)
+        SharedStore.recordTap()
         return .result()
     }
 }
 
+// Clear the stored count back to zero
 struct CountWidgetResetIntent: AppIntent {
     static var title: LocalizedStringResource = "Reset Event Counter"
 
@@ -155,25 +170,17 @@ struct CountWidgetResetIntent: AppIntent {
     init() {}
 
     func perform() async throws -> some IntentResult {
-        let key = CounterDefaultKey.eventCounter(id: counter.id)
-        UserDefaults.standard.set(0, forKey: key)
+        EventCounter.store(0, id: counter.id)
+        SharedStore.countLastReset = Date()
+        SharedStore.recordTap()
         return .result()
     }
 }
 
+// Expose the counter to App Intents so a button can carry it as a parameter
 struct EventCounterEntity: AppEntity, Identifiable, Hashable {
     var id: EventCounter.ID
     var value: Int
-
-    init(id: EventCounter.ID, value: Int) {
-        self.id = id
-        self.value = value
-    }
-
-    init(from counter: EventCounter) {
-        id = counter.id
-        value = counter.value
-    }
 
     var displayRepresentation: DisplayRepresentation {
         .init(title: "\(value)")
@@ -183,13 +190,17 @@ struct EventCounterEntity: AppEntity, Identifiable, Hashable {
     static var defaultQuery = EventCounterEntityQuery()
 }
 
+// Convert in an extension so the memberwise initializer stays synthesized
+extension EventCounterEntity {
+    init(from counter: EventCounter) {
+        self.init(id: counter.id, value: counter.value)
+    }
+}
+
+// Resolve an entity back to its stored value when the system rehydrates an intent
 struct EventCounterEntityQuery: EntityQuery, Sendable {
     func entities(for identifiers: [EventCounterEntity.ID]) async throws -> [EventCounterEntity] {
-        identifiers.map {
-            let key = CounterDefaultKey.eventCounter(id: $0)
-            let value = UserDefaults.standard.integer(forKey: key)
-            return .init(id: $0, value: value)
-        }
+        identifiers.map { .init(id: $0, value: EventCounter.storedValue(id: $0)) }
     }
 
     func suggestedEntities() async throws -> [EventCounterEntity] {
@@ -197,6 +208,7 @@ struct EventCounterEntityQuery: EntityQuery, Sendable {
     }
 }
 
+// Build the key from the counter id so several counters could coexist
 enum CounterDefaultKey {
     static func eventCounter(id: Int) -> String {
         "eventCounter-\(id)"

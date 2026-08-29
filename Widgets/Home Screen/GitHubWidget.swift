@@ -12,6 +12,7 @@ import UIKit
 
 // MARK: Configuration
 
+// Collect the username and token the widget queries with
 struct GitHubConfigurationIntent: WidgetConfigurationIntent {
     static var title: LocalizedStringResource = "GitHub"
     static var description = IntentDescription("Displays a GitHub contribution graph and profile stats.")
@@ -35,6 +36,7 @@ struct ContributionWeek: Codable, Hashable {
     var days: [Int?]
 }
 
+// Hold everything the widget draws so one fetch fills the whole face
 struct GitHubData: Codable {
     var login: String
     var currentStreak: Int
@@ -50,8 +52,8 @@ struct GitHubData: Codable {
     }
 
     // Keep the labeled grid on screen so only the stat rows swap out for the error text
-    static var failure: GitHubData {
-        GitHubData(login: "—", currentStreak: 0, commits: 0, pullRequests: 0, repos: 0, followers: 0, weeks: GitHubService.emptyWeeks(), failed: true)
+    static func failure(login: String) -> GitHubData {
+        GitHubData(login: login, currentStreak: 0, commits: 0, pullRequests: 0, repos: 0, followers: 0, weeks: GitHubService.emptyWeeks(), failed: true)
     }
 
     // Show a little activity so the placeholder grid isn't empty while loading
@@ -65,9 +67,10 @@ struct GitHubData: Codable {
 
 // MARK: Networking
 
+// Query the GraphQL API since the REST one cannot return a contribution calendar
 enum GitHubService {
     static func fetch(username: String, token: String) async -> GitHubData {
-        guard let url = URL(string: "https://api.github.com/graphql") else { return .failure }
+        guard let url = URL(string: "https://api.github.com/graphql") else { return .failure(login: username) }
 
         let query = """
         query($login:String!){
@@ -91,12 +94,12 @@ enum GitHubService {
             "variables": ["login": username]
         ]
 
-        guard let request = makeRequest(url: url, token: token, body: body) else { return .failure }
+        guard let request = makeRequest(url: url, token: token, body: body) else { return .failure(login: username) }
 
         do {
             let (data, _) = try await URLSession.shared.data(for: request)
             let decoded = try JSONDecoder().decode(GraphQLResponse.self, from: data)
-            guard let user = decoded.data?.user else { return .failure }
+            guard let user = decoded.data?.user else { return .failure(login: username) }
 
             let allDays = user.contributionsCollection.contributionCalendar.weeks.flatMap { $0.contributionDays }
 
@@ -115,7 +118,7 @@ enum GitHubService {
                 failed: false
             )
         } catch {
-            return .failure
+            return .failure(login: username)
         }
     }
 
@@ -128,6 +131,7 @@ enum GitHubService {
         let now = ISO8601DateFormatter().string(from: Date())
         let fields = (startYear...currentYear).map { year -> String in
             let from = "\(year)-01-01T00:00:00Z"
+
             // Cap the current year at now since a future to date is rejected
             let to = year == currentYear ? now : "\(year)-12-31T23:59:59Z"
             return "y\(year): contributionsCollection(from:\"\(from)\", to:\"\(to)\"){ totalCommitContributions }"
@@ -233,6 +237,7 @@ enum GitHubService {
     }
 }
 
+// Index without trapping so a short week reads as nil rather than crashing
 private extension Array {
     subscript(safe index: Int) -> Element? {
         indices.contains(index) ? self[index] : nil
@@ -242,6 +247,8 @@ private extension Array {
 // GraphQL decoding
 private struct GraphQLResponse: Codable { let data: GraphQLData? }
 private struct GraphQLData: Codable { let user: GraphQLUser? }
+
+// Match the query field names exactly since GraphQL keys the response by them
 private struct GraphQLUser: Codable {
     let login: String
     let createdAt: String
@@ -259,31 +266,12 @@ private struct GraphQLDay: Codable { let date: String; let contributionCount: In
 // MARK: Cache
 
 // Keep serving the last good fetch for a week before admitting the data can't be loaded
-enum GitHubCache {
-    private static let key = "lastSuccessfulGitHubEntry"
-    private static let maximumAge: TimeInterval = 7 * 24 * 3600
-
-    private struct Cached: Codable {
-        let date: Date
-        let data: GitHubData
-    }
-
-    static func save(_ data: GitHubData) {
-        if let encoded = try? JSONEncoder().encode(Cached(date: Date(), data: data)) {
-            UserDefaults.standard.set(encoded, forKey: key)
-        }
-    }
-
-    static func load() -> GitHubData? {
-        guard let stored = UserDefaults.standard.data(forKey: key),
-              let cached = try? JSONDecoder().decode(Cached.self, from: stored),
-              Date().timeIntervalSince(cached.date) <= maximumAge else { return nil }
-        return cached.data
-    }
-}
+let gitHubCache = TimedCache<GitHubData>(key: "lastSuccessfulGitHubEntry",
+                                         maximumAge: 7 * 24 * 3600)
 
 // MARK: Timeline
 
+// Fetch hourly and fall back to the cache whenever the API refuses
 struct GitHubProvider: AppIntentTimelineProvider {
     func placeholder(in context: Context) -> GitHubEntry {
         GitHubEntry(date: Date(), data: .placeholder)
@@ -294,26 +282,46 @@ struct GitHubProvider: AppIntentTimelineProvider {
     }
 
     func timeline(for configuration: GitHubConfigurationIntent, in context: Context) async -> Timeline<GitHubEntry> {
+        // Mirror the widget configuration so the app's Settings page can show what it is using
+        let now = Date()
+        SharedStore.gitHubUsername = configuration.username
+        SharedStore.gitHubToken = configuration.token
+        SharedStore.gitHubLastAttempt = now
+
         var data = await GitHubService.fetch(username: configuration.username, token: configuration.token)
 
-        if data.failed {
+        // Remember the fetch's own verdict since a cache hit would otherwise report it as a success
+        let fetchFailed = data.failed
+
+        // Note when the fallback was saved so the widget can caption how old the profile is
+        var cachedAt: Date?
+
+        if fetchFailed {
             // Fall back to the last good fetch until it ages out after a week
-            data = GitHubCache.load() ?? data
+            if let cached = gitHubCache.load() {
+                data = cached
+                cachedAt = gitHubCache.stored()?.savedAt
+            }
         } else {
-            GitHubCache.save(data)
+            gitHubCache.save(data)
+            SharedStore.gitHubLastSuccess = now
         }
 
-        let entry = GitHubEntry(date: Date(), data: data)
+        SharedStore.gitHubLastFetchFailed = fetchFailed
 
         // Refresh in an hour
-        let nextUpdate = Calendar.current.date(byAdding: .hour, value: 1, to: Date()) ?? Date().addingTimeInterval(3600)
-        return Timeline(entries: [entry], policy: .after(nextUpdate))
+        return Timeline(entries: [GitHubEntry(date: now, data: data, cachedAt: cachedAt)],
+                        policy: .after(now.addingTimeInterval(3600)))
     }
 }
 
+// Carry the profile data along with whether it came from a failed fetch
 struct GitHubEntry: TimelineEntry {
     let date: Date
     let data: GitHubData
+
+    // Stamp when a cached profile was saved so the widget can own up to its age
+    var cachedAt: Date?
 }
 
 // MARK: View
@@ -321,6 +329,7 @@ struct GitHubEntry: TimelineEntry {
 // GitHub's contribution green reused for the header tint in dark mode
 private let gitHubGreen = Color(red: 0.22, green: 0.83, blue: 0.33)
 
+// Put the contribution graph beside the profile counters
 struct GitHubWidgetEntryView: View {
     @Environment(\.colorScheme) private var colorScheme
     var entry: GitHubProvider.Entry
@@ -332,12 +341,18 @@ struct GitHubWidgetEntryView: View {
             : AnyShapeStyle(Color(red: 0.42, green: 0.44, blue: 0.47).gradient)
     }
 
+    // Say how stale a served fallback is since a week old profile otherwise reads as current
+    private var cacheAge: String? {
+        guard let cachedAt = entry.cachedAt else { return nil }
+        return CacheAge.describe(from: cachedAt, to: entry.date)
+    }
+
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
             GitHubContributionGraph(weeks: entry.data.weeks)
                 .padding(.top, 4)
 
-            GitHubStatsView(data: entry.data)
+            GitHubStatsView(data: entry.data, cacheAge: cacheAge)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(.top, 4)
@@ -346,6 +361,7 @@ struct GitHubWidgetEntryView: View {
     }
 }
 
+// Draw the trailing weeks as a heatmap with month labels along the top
 struct GitHubContributionGraph: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.widgetRenderingMode) private var renderingMode
@@ -358,35 +374,34 @@ struct GitHubContributionGraph: View {
     // Label only Mon Wed and Fri down the side like GitHub
     private let dayLabels = ["", "M", "", "W", "", "F", ""]
 
+    // Bucket the day the way GitHub does so one level indexes whichever ladder is in play
+    private static let levels: [ClosedRange<Int>] = [0...0, 1...2, 3...5, 6...9]
+
+    // Encode the level as opacity in tinted mode so the heatmap still reads once the color is gone
+    private static let tintedLevels: [Double] = [0.15, 0.4, 0.6, 0.8, 1.0]
+
+    private static let darkLevels: [Color] = [
+        Color(red: 0.20, green: 0.22, blue: 0.25),    // empty
+        Color(red: 0.05, green: 0.27, blue: 0.16),    // #0e4429
+        Color(red: 0.00, green: 0.43, blue: 0.20),    // #006d32
+        Color(red: 0.15, green: 0.65, blue: 0.25),    // #26a641
+        Color(red: 0.22, green: 0.83, blue: 0.33)     // #39d353
+    ]
+
+    private static let lightLevels: [Color] = [
+        Color(red: 0.922, green: 0.929, blue: 0.941), // #ebedf0
+        Color(red: 0.608, green: 0.914, blue: 0.659), // #9be9a8
+        Color(red: 0.251, green: 0.769, blue: 0.388), // #40c463
+        Color(red: 0.188, green: 0.631, blue: 0.306), // #30a14e
+        Color(red: 0.129, green: 0.431, blue: 0.224)  // #216e39
+    ]
+
     private func color(for count: Int?) -> Color {
         guard let count else { return .clear }
-        // Encode the contribution level as opacity in tinted mode so the heatmap still reads
-        if renderingMode != .fullColor {
-            switch count {
-            case 0: return .white.opacity(0.15)
-            case 1...2: return .white.opacity(0.4)
-            case 3...5: return .white.opacity(0.6)
-            case 6...9: return .white.opacity(0.8)
-            default: return .white.opacity(1.0)
-            }
-        }
-        if colorScheme == .dark {
-            switch count {
-            case 0: return Color(red: 0.20, green: 0.22, blue: 0.25)    // empty
-            case 1...2: return Color(red: 0.05, green: 0.27, blue: 0.16) // #0e4429
-            case 3...5: return Color(red: 0.00, green: 0.43, blue: 0.20) // #006d32
-            case 6...9: return Color(red: 0.15, green: 0.65, blue: 0.25) // #26a641
-            default: return Color(red: 0.22, green: 0.83, blue: 0.33)    // #39d353
-            }
-        } else {
-            switch count {
-            case 0: return Color(red: 0.922, green: 0.929, blue: 0.941) // #ebedf0
-            case 1...2: return Color(red: 0.608, green: 0.914, blue: 0.659) // #9be9a8
-            case 3...5: return Color(red: 0.251, green: 0.769, blue: 0.388) // #40c463
-            case 6...9: return Color(red: 0.188, green: 0.631, blue: 0.306) // #30a14e
-            default: return Color(red: 0.129, green: 0.431, blue: 0.224)    // #216e39
-            }
-        }
+
+        let level = Self.levels.firstIndex { $0.contains(count) } ?? Self.levels.count
+        guard renderingMode == .fullColor else { return .white.opacity(Self.tintedLevels[level]) }
+        return (colorScheme == .dark ? Self.darkLevels : Self.lightLevels)[level]
     }
 
     var body: some View {
@@ -429,10 +444,19 @@ struct GitHubContributionGraph: View {
     }
 }
 
+// List the profile counters with thousands shortened to a k suffix
 struct GitHubStatsView: View {
     @Environment(\.colorScheme) private var colorScheme
     let data: GitHubData
+    var cacheAge: String?
 
+    // Drop the possessive rather than printing a stray apostrophe when no username is configured
+    private var title: String {
+        let login = data.login.trimmingCharacters(in: .whitespacesAndNewlines)
+        return login.isEmpty ? "GitHub Stats" : "\(login)'s\nGitHub Stats"
+    }
+
+    // Shorten past a thousand so a large count still fits its column
     private func format(_ value: Int) -> String {
         if value >= 1000 {
             return String(format: "%.1fk", Double(value) / 1000)
@@ -443,8 +467,8 @@ struct GitHubStatsView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .top) {
-                Text("\(data.login)'s\nGitHub Stats")
-                    .font(.system(size: 12, weight: .bold))
+                Text(title)
+                    .font(.system(size: 12, weight: .semibold))
                     .foregroundColor(colorScheme == .dark ? gitHubGreen : .white)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 4)
@@ -472,12 +496,26 @@ struct GitHubStatsView: View {
 
             Spacer(minLength: 0)
         }
+
+        // Tuck the stamp into the corner beside the short rows since the column has no spare height
+        .overlay(alignment: .bottomTrailing) {
+            if let cacheAge {
+                VStack(alignment: .trailing, spacing: 0) {
+                    Text("Saved")
+                    Text(cacheAge)
+                }
+                .font(.system(size: 9))
+                .foregroundColor(.white.opacity(0.55))
+                .lineLimit(1)
+            }
+        }
     }
 
     private func statRow(emoji: String, label: String, value: String) -> some View {
         HStack(spacing: 5) {
-            Image(uiImage: Self.emojiImage(emoji))
+            Image(uiImage: WidgetTheme.emojiImage(emoji))
                 .resizable()
+
                 // Desaturate the emoji in tinted mode to keep its shading instead of a flat silhouette
                 .widgetAccentedRenderingMode(.desaturated)
                 .aspectRatio(contentMode: .fit)
@@ -488,21 +526,11 @@ struct GitHubStatsView: View {
                 .minimumScaleFactor(0.8)
         }
     }
-
-    // Draw the emoji into a bitmap so it renders as an Image that can opt into desaturated accent
-    private static func emojiImage(_ emoji: String, pointSize: CGFloat = 36) -> UIImage {
-        let font = UIFont.systemFont(ofSize: pointSize)
-        let string = emoji as NSString
-        let attributes: [NSAttributedString.Key: Any] = [.font: font]
-        let size = string.size(withAttributes: attributes)
-        return UIGraphicsImageRenderer(size: size).image { _ in
-            string.draw(at: .zero, withAttributes: attributes)
-        }
-    }
 }
 
 // MARK: Widget
 
+// Show a contribution graph and profile stats for any user
 struct GitHubWidget: Widget {
     let kind: String = "GitHubWidget"
 

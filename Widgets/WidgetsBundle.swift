@@ -11,17 +11,24 @@ import SwiftUI
 @main
 struct WidgetsBundle: WidgetBundle {
     var body: some Widget {
+        CalculatorWidget()
+        Game2048Widget()
         AudioWidget()
         CountWidget()
         AnalogWidget()
         ClockWidget()
         TimerWidget()
         BirthdayWidget()
+        RPSWidget()
+        FlightsWidget()
         MonthWidget()
+        MoonWidget()
         ProgressWidget()
         InputWidget()
         NotesWidget()
+        AchievementsWidget()
         GitHubWidget()
+        LiveWidget()
         ImageWidget()
 
         WeatherWidget()

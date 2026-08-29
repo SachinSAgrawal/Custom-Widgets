@@ -10,33 +10,42 @@
 I wanted to create a fancy weather widget for my Lock Screen using OpenWeatherMap's [API](https://openweathermap.org/api), however, I didn't know where to start, so I created all these other (simpler) widgets to learn how to make them and also explore their different capabilities. If you like this app or found it useful, I would appreciate if you starred it or even shared it with your friends. I also don't expect to work on this too much more, as I am quite satisfied with the end result.
 
 ## Acknowledgments
-Some of the widgets are heavily inspired by [pawello2222's](https://github.com/pawello2222/WidgetExamples) example widgets. However, I have modified a good bit of the syntax such that their widgets are simpler and more concise. The fancy weather widget I mentioned earlier was inspired by the [Windy](https://apps.apple.com/us/app/windy-com-weather-radar/id1161387262) weather app's lock screen widget, but I have improved upon it by adding more detail. Additionally, two of the widgets are heavily inspired by [rushhiii's](https://github.com/rushhiii/Scriptable-iOSWidgets) scriptable widgets but are implemented independently. 
+Some of the widgets are heavily inspired by [pawello2222's](https://github.com/pawello2222/WidgetExamples) example widgets. However, I have modified a good bit of the syntax such that the widgets are simpler and more concise. The fancy weather widget I mentioned earlier was inspired by the [Windy](https://apps.apple.com/us/app/windy-com-weather-radar/id1161387262) weather app's lock screen widget, but I have improved upon it by adding more detail. Additionally, two of the widgets are heavily inspired by [rushhiii's](https://github.com/rushhiii/Scriptable-iOSWidgets) scriptable widgets but are implemented independently. The live widget is built on [Bryce Bostwick's](https://github.com/brycebostwick/WidgetAnimation) proof of concept for animating a widget with nothing but public APIs, and packs its frames the way [Caden Warren's](https://github.com/cifyr/motionary) Motionary does. 
 
 ## Usage
-If you would like to use the weather widget, you will need your own OpenWeatherMap API token. You can get one [here](https://home.openweathermap.org/subscriptions/unauth_subscribe/onecall_30/base), which allows for up to free 1000 calls a day, and any additional calls are very cheap. However, 1000 calls is more than this app will ever make, given that it only updates every half an hour for a max of 50 times a day. Also, you must ensure this app and widgets have access to your location such that the weather widget can display the local weather. If the app is unable to determine your location, it will just fall back to New York City. You should be prompted to share your location with the app upon the first install. <br>
-If you would like to use the GitHub widget, you will need your own GitHub classic token. On GitHub, go to settings, then developer settings, and finally personal access tokens. Generate a classic token with the `read:user` and `read:org` scopes and copy it as its only shown once. I am assuming you already have an account as you are currently viewing this repository. If no token is provided, or an incorrect username is entered, this widget will not function properly. <br>
-The app itself does not have a ton of functionality. There are five pages that you can swipe between, the first of which is a list of all the widgets and a brief overview of their functionalities. Please see the list below for the full details and functionalities of each specific widget. The second screen is a brief tutorial on how to add widgets to your home screen, with a link to Apple's full guide as well. The third screen has your current location, including latitude, longitude, and accuracy. There is a large map, with the place name using the reverse geolocation API underneath. The fourth screen is where the text that can be deep linked will be displayed and where text for the notes widget can be entered. The last screen has miscellaneous information, including the app icons in their different rendering modes, and brief instructions for both API keys.
+If you would like to use the weather widget, you will need your own OpenWeatherMap API token. You can get one [here](https://home.openweathermap.org/subscriptions/unauth_subscribe/onecall_30/base), which allows for up to free 1000 calls a day, and any additional calls are very cheap. However, 1000 calls is more than this app will ever make, given that it only updates every half an hour for a max of around 50 times a day. Also, you must ensure this app and widgets have access to your location such that the weather widget can display the local weather. If the app is unable to determine your location, it will just fall back to New York City. You should be prompted to share your location with the app upon the first install. <br>
+If you would like to use the GitHub widget, you will need your own GitHub classic token. On GitHub, go to settings, then developer settings, and finally personal access tokens, or click [here](https://github.com/settings/tokens). Generate a classic token with the `read:user` and `read:org` scopes and copy it as its only shown once. I am assuming you already have an account as you are currently viewing this repository. If no token is provided, or an incorrect username is entered, this widget will not function properly. <br>
+If you would like to use the flights widget, you do not actually need a token. This is because both of the APIs it calls for flight information, [adsb.lol](https://api.adsb.lol/docs) and [adsbdb.com](https://www.adsbdb.com/), are free and require no key. However, the flights widget uses the same location as the weather widget to find nearby airplanes, as well as the same New York fallback. <br>
+The app itself has some functionality. There are five pages that you can switch between, the first of which lists all the widgets and shows a short overview of their functionalities upon tapping. Please see the list below for the full details and functionalities of each specific widget. The second screen is a brief tutorial on how to add widgets to your home screen, with a link to Apple's full guide as well. The third screen has your current location, including latitude, longitude, and accuracy. There is a large map, with the place name using the reverse geolocation API underneath. The fourth screen is where the text that can be deep linked will be displayed and where text for the notes widget can be entered. The last screen has miscellaneous information, including the app icons in their different rendering modes, and brief instructions for both API keys.
+Perhaps the most useful features of the app are the settings and debug pages, which can be accessed from the toolbar. The former contains configuration details for widgets that require an API and information on your device location/connection. The latter displays fetch timing, cached values, and more. This is useful for debugging purposes if you are having issues with any of the widgets or want to check what the app is storing.
 
 ## List
-There are 13 widgets total, 11 for your home screen and 1 for your lock screen. Screenshots of the widgets are at the top of this file.
+There are 20 widgets total, 19 for your home screen and 1 for your lock screen. Screenshots of some of the widgets are at the top of this file.
 
 #### Home Screen
+* Calculator Widget - A working calculator that mirrors the default app. All buttons from the normal scientific mode are present, and the result is saved so it survives a reload. Created to take interactive widgets further.
+* 2048 Widget - Play a full game of 2048 directly on your home screen. There is an arrow on each edge to slide the tiles, reset in the top left, and undo in the top right, with the score in the bottom left and your best in the bottom right.
 * Audio Widget - Play and pause music directly in the background. There is no need to even open the app. The default song is none other than Never Gonna Give You Up by Rick Astley, but this can easily be changed by replacing `song.mp3` inside of `Resources`.
 * Count Widget - Interact with buttons to increment or reset a counter. The data is saved locally such that even if the widget is removed, the counter will still persist. Created to learn about App Intents and interactive widgets.
-* Clock Widget 1 - Display an analog clock for the current time. This made use of the private rotation API for a second hand until Apple broke it in iOS 26.3, so it now just includes a minute and hour hand.
+* Clock Widget 1 - Display one of three various analog clocks. Choose which one by long-pressing and editing the widget. This used to make use of a private rotation API for a second hand until Apple broke it in iOS 26.3.
 * Clock Widget 2 - Display digital clocks shown in various formats, including in 12 and 24 hour time and also with seconds. Created to learn about updating entries at a scheduled time, in this case, every minute.
 * Timer Widget - Displays the time counting down from 1 minute. The time turns red when there are only 10 seconds left, and once it has ended, the text switches to the word "end". It's kind of an evolution of the clock widget above.
 * Birthday Widget - Shows a user's life progress based on their birthday. One of the newer widgets, where a user can enter their name, birthday, and life expentancy, and it will show approximately how much is left.
+* Rock Paper Scissors Widget - Throw against the widget and see who wins. Pick a object and the bot will immediately answers with one of its own, then tell you whether you won, lost, or drew. Simply clear the round to play again.
+* Flights Widget - Lists the three closest flights overhead. Each flight contains information on the airline, flight number, route, aircraft type, distance, and altitude across three lines. It refreshes roughly every five minutes and caches for six hours.
 * Month Widget - Displays the current month with dates, where the current one is highlighted. Created to familiarize myself with LazyVGrids and recreate a native widget, but with control over the design and formatting.
+* Moon Widget - Shows the current moon phase and how much is lit. The phase is calculated on device from the length of a lunation, so it works without a network connection. Each phase has a corresponding icon to be displayed alongside.
 * Progress Widget - Shows how far you are through the day, week, month, and year. It is also sort of an evolution of the Birthday widget, and was created to learn about progress views and how they function.
 * Input Widget - Displays inputted text that can be deep linked. Press and hold on the widget to edit the input text. Tap on the widget to have the text be deep linked and show up within the main app. Created to learn about configuration intents.
 * Notes Widget - Displays text you write in the app, updated live. This the opposite of deep linking featured in the previous widget. Created to learn about app groups and shared storage between the app and widgets.
+* Achievements Widget - A widget about the widgets, which tracks how many days you have been active, how many widgets you have added, and how many times you have tapped one. Eight badges light up as you pass each milestone.
 * GitHub Widget - Shows contribution graph and profile stats for a user. Enter the username of someone on GitHub to view information about them, including commit and pull request count. Created to learn about fetching data from an API.
-* Image Widget - Displays an image in the biggest possible widget format, large. Since the audio widget plays Never Gonna Give You Up, this widget fittingly displays an image of Rick Astley from the music video. The image can also be swapped out.
+* Live Widget - Plays a looping rickroll animation, which widgets are not supposed to be able to do. The frames are baked into fonts and driven by a ticking timer. Swap the GIF with `Tools/make_animation_fonts.py` (requires Python, Pillow, and fontTools).
+* Image Widget - Displays an extra large image of Minecraft. This only works on iPhones as the iPad version is not portrait. The picture can be swapped by replacing `minecraft.png` in `Assets.xcassets`.
 
 #### Weather Widget
 * A lock screen widget that displays the 4-day weather forecast for your current location, which is in the top left of the widget. The top right shows your location, but in latitude and longitude, pulled directly from Apple's location services. Note that while the reverse geolocation may fail and thus the placename is incorrect, the coordinates should still update, and it is the coordinates that are used to fetch the weather. The bottom left shows the current temperature and conditions, something Windy's widget does not have. The bottom right also shows the time since the weather was last fetched. Each fetch occurs ~30 minutes after the previous one.
-* If the app is unable to fetch the most recent weather because your device is in airplane mode or not connected to Wi-Fi/cellular, it will keep on displaying the weather from the last successful fetch for up to 6 hours, while continuing to try to fetch the weather. The current temperature will expire after three hours after the last successful fetch. Once the full 6 hours have passed, the weather data will display as null, where everything is 0 and there are ?s for the condition. It will still continue trying to refetch the weather until the data is no longer null.
+* If the app is unable to fetch the most recent weather because your device is in airplane mode or not connected to Wi-Fi/cellular, it will keep on displaying the forecast from the last successful fetch, while retrying every 10 minutes instead of the usual 30. The saved forecast is good for about a week, with each day dropping off the front as it passes, so the four columns only run out if you stay offline that long. The current temperature and condition expire three hours after the last successful fetch and are replaced with ?s. If nothing usable is left, everything shows as ?s until a fetch succeeds. You can also manually refresh the weather within the debug page.
 * The middle section of the widget is split into four sections, with each one corresponding to a subsequent day. Below the day of the week are the high and low temperatures for that day, as well as the average condition expected. Underneath that is the percentage chance that it will rain, where one filled raindrop means that there is an additional 20% chance for rain. If none of the raindrops are filled, it should be a day without rain. I have found this to sometimes be slightly inaccurate. This is not an issue with my code but with the data received from the API call.
 * The squiggly line behind each day is a rough approximation of what the temperature will look like throughout the day, starting in the morning and extending into the night. Please note that even though it is only interpolating the four data points from the API, I have found it to still be quite accurate.
 * You can choose whether the weather (haha) displays in Celsius or Fahrenheit. To do this, tap on the widget while customizing your lock screen. This will invoke a menu to select your preferred unit. In this same menu, you can also have the weather use a custom location instead of your current one. Simply enable the toggle and type in your desired coordinates. If they are invalid, the fall back location is also New York City.
@@ -56,6 +65,14 @@ I know that I said I wouldn't update this app more, but I did anyway, either bec
 * Fixed the known bug and completed the to-do list, which was nagging me.
 * Page layout has been updated to include infomation about the API keys as well as contain a dedicated section for (reverse) deep linking.
 
+#### August 2026
+* Seven new widgets have been added, including three interactive and one animated.
+* The first page has been revamped and the app now uses a tab bar instead of page dots.
+* The weather widget now saves its forecast and fetches more intelligently.
+* Code has been condensed and all of the widgets are now fully commented.
+* Appearance has been standardized across all widgets, specifically font weight and size.
+* A settings and a debug page have been added to the top toolbar.
+
 ## Installation
 1. Clone this repository or download it as a zip folder and uncompress it.
 2. Open up the `.xcodeproj` file, which should automatically launch Xcode.
@@ -69,7 +86,7 @@ Hopefully this goes without saying, but you need Xcode, which is only available 
 
 #### Notes
 You can run this app on the Xcode simulator or connect a physical device. <br>
-The device must be either an iPhone or iPad running iOS 26.0 or newer.
+The device must be either an iPhone or iPad running iOS 27.0 or newer.
 
 ## SDKs
 * [SwiftUI](https://developer.apple.com/xcode/swiftui/) - Helps you build great-looking apps across all Apple platforms.
@@ -82,9 +99,14 @@ The device must be either an iPhone or iPad running iOS 26.0 or newer.
 ## Bugs
 If you find any, feel free to open up a new issue or even better, create a pull request fixing it.
 
-#### Known
+#### Resolved
 - [x] App may crash when it is unable to determine device location, such as on an airplane.
 - [x] App is laggy/stutters when swiping to the location page because the map may be loading.
+- [x] Weather place names truncated when too long instead of auto-condensing to fit.
+- [x] The app and the widgets named locations differently, now they share the same logic.
+- [x] The month widget dimmed the wrong columns in calendars that do not start on Sunday.
+- [x] The input widget cut its deep linked text at an ampersand, now the whole string arrives.
+- [x] The app lacked the audio background mode, specifically for the audio widget.
 
 ## To-Do List
 - [x] Update app icons to support iOS 18 appearances

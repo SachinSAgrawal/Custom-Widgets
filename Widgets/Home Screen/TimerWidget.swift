@@ -8,6 +8,7 @@
 import WidgetKit
 import SwiftUI
 
+// Hand WidgetKit the three moments the countdown changes appearance
 struct TimerProvider: TimelineProvider {
     func placeholder(in context: Context) -> TimerEntry {
         .placeholder
@@ -19,20 +20,19 @@ struct TimerProvider: TimelineProvider {
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<TimerEntry>) -> Void) {
         let currentDate = Date()
-        let nearEndDate = Calendar.current.date(byAdding: .second, value: 50, to: currentDate) ?? currentDate
-        let endDate = Calendar.current.date(byAdding: .second, value: 60, to: currentDate) ?? currentDate
+        let endDate = currentDate.addingTimeInterval(60)
 
         let entries = [
             TimerEntry(date: currentDate, displayDate: endDate, countdownState: .counting),
-            TimerEntry(date: nearEndDate, displayDate: endDate, countdownState: .nearEnd),
+            TimerEntry(date: currentDate.addingTimeInterval(50), displayDate: endDate, countdownState: .nearEnd),
             TimerEntry(date: endDate, displayDate: endDate, countdownState: .end)
         ]
 
-        let timeline = Timeline(entries: entries, policy: .never)
-        completion(timeline)
+        completion(Timeline(entries: entries, policy: .never))
     }
 }
 
+// Carry the deadline alongside which stage of the countdown this entry is
 struct TimerEntry: TimelineEntry {
     let date: Date
     var displayDate: Date
@@ -42,30 +42,17 @@ struct TimerEntry: TimelineEntry {
         .counting
     }
 
-    static var counting: Self {
-        .init(
-            date: .now,
-            displayDate: Calendar.current.date(byAdding: .minute, value: 1, to: .now) ?? .now,
-            countdownState: .counting
-        )
+    // Build each stage from how much of the countdown it has left to run
+    private static func stage(_ state: CountdownState, remaining: TimeInterval) -> Self {
+        .init(date: .now, displayDate: .now + remaining, countdownState: state)
     }
 
-    static var nearEnd: Self {
-        .init(
-            date: .now,
-            displayDate: Calendar.current.date(byAdding: .second, value: 10, to: .now) ?? .now,
-            countdownState: .nearEnd
-        )
-    }
+    static var counting: Self { stage(.counting, remaining: 60) }
+    static var nearEnd: Self { stage(.nearEnd, remaining: 10) }
+    static var end: Self { stage(.end, remaining: 0) }
 
-    static var end: Self {
-        .init(
-            date: .now,
-            displayDate: .now,
-            countdownState: .end
-        )
-    }
     
+    // Name the stages so the view can switch on them instead of comparing dates
     enum CountdownState: Codable {
         case counting
         case nearEnd
@@ -73,6 +60,7 @@ struct TimerEntry: TimelineEntry {
     }
 }
 
+// Show the countdown and recolor it as the deadline approaches
 struct TimerWidgetEntryView: View {
     var entry: TimerProvider.Entry
 
@@ -94,6 +82,8 @@ struct TimerWidgetEntryView: View {
     private var contentView: some View {
         timerView
             .foregroundStyle(textColor)
+
+            // Give each stage its own identity so SwiftUI restarts the text instead of animating
             .id(entry.countdownState)
     }
 
@@ -107,6 +97,7 @@ struct TimerWidgetEntryView: View {
         }
     }
 
+    // Fade the accent colors outside full color since the tint would flatten them
     private var textColor: Color {
         switch entry.countdownState {
         case .counting:

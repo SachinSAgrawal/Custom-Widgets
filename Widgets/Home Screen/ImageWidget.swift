@@ -8,21 +8,18 @@
 import WidgetKit
 import SwiftUI
 
+// Serve one static entry since the picture never changes
 struct ImageProvider: TimelineProvider {
     func placeholder(in context: Context) -> ImageEntry {
         ImageEntry(date: Date())
     }
 
     func getSnapshot(in context: Context, completion: @escaping (ImageEntry) -> Void) {
-        let entry = ImageEntry(date: Date())
-        completion(entry)
+        completion(ImageEntry(date: Date()))
     }
-    
+
     func getTimeline(in context: Context, completion: @escaping (Timeline<ImageEntry>) -> Void) {
-        let currentDate = Date()
-        let entry = ImageEntry(date: currentDate)
-        let timeline = Timeline(entries: [entry], policy: .atEnd)
-        completion(timeline)
+        completion(Timeline(entries: [ImageEntry(date: Date())], policy: .atEnd))
     }
 }
 
@@ -30,12 +27,13 @@ struct ImageEntry: TimelineEntry {
     let date: Date
 }
 
+// Fill the whole widget with the artwork and round it to match the container
 struct ImageWidgetEntryView: View {
     var entry: ImageProvider.Entry
 
     var body: some View {
         VStack {
-            Image("rickastley")
+            Image("minecraft")
                 .resizable()
                 .aspectRatio(contentMode: .fill)
                 .cornerRadius(10)
@@ -44,6 +42,7 @@ struct ImageWidgetEntryView: View {
     }
 }
 
+// Show a single full bleed image at the largest size WidgetKit offers
 struct ImageWidget: Widget {
     let kind: String = "ImageWidget"
 
@@ -54,8 +53,10 @@ struct ImageWidget: Widget {
         .contentMarginsDisabled()
         .containerBackgroundRemovable(false)
         .configurationDisplayName("Image")
-        .description("Displays a large image of Rick Astley.")
-        .supportedFamilies([.systemLarge])
+        .description("Displays an extra large image of Minecraft.")
+
+        // Ask for the portrait family since it fills a whole home screen page
+        .supportedFamilies([.systemExtraLargePortrait])
     }
 }
 
@@ -63,7 +64,7 @@ struct ImageWidget_Previews: PreviewProvider {
     static var previews: some View {
         Group {
             ImageWidgetEntryView(entry: ImageEntry(date: .now))
-                .previewContext(WidgetPreviewContext(family: .systemLarge))
+                .previewContext(WidgetPreviewContext(family: .systemExtraLarge))
         }
         .environment(\.colorScheme, .dark)
     }
