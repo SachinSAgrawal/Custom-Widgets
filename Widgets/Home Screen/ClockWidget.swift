@@ -85,6 +85,8 @@ struct ClockWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: ClockProvider()) { entry in
             ClockWidgetEntryView(entry: entry)
+                // Open the Clock app
+                .widgetURL(URL(string: "clockwidget://clock"))
         }
         .configurationDisplayName("Clock 2")
         .description("Display digital clocks shown in various formats.")

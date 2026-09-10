@@ -7,6 +7,8 @@
 		<key>NSExtensionPointIdentifier</key>
 		<string>com.apple.widgetkit-extension</string>
 	</dict>
+	<key>NSMotionUsageDescription</key>
+	<string>Your step count, distance, and floors climbed are read from the device's motion sensor so the Pedometer widget can show them.</string>
 	<key>UIAppFonts</key>
 	<array>
 		<string>AnimFont0-Regular.ttf</string>
@@ -26,6 +28,7 @@
 		<string>AnimFont14-Regular.ttf</string>
 		<string>AnimFont15-Regular.ttf</string>
 		<string>AnimBlink-Regular.ttf</string>
+		<string>ClockHand-Regular.ttf</string>
 	</array>
 	<key>UIBackgroundModes</key>
 	<array>

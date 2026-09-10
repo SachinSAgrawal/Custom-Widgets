@@ -274,6 +274,21 @@ struct WeatherDebugSnapshot {
     var flightsLookupCount: Int
     var flightsShownCount: Int
 
+    // Pedometer query timing plus what the device is willing to report
+    var pedometerLastSuccess: Date?
+    var pedometerLastAttempt: Date?
+    var pedometerNextScheduled: Date?
+    var pedometerLastFetchFailed: Bool
+    var pedometerAvailable: Bool
+    var pedometerAuthorization: String
+
+    // Shape of the pedometer cache that fills the widget in when a query is refused
+    var pedometerCacheSavedAt: Date?
+    var pedometerCacheByteCount: Int?
+    var pedometerCacheSteps: Int?
+    var pedometerCacheMiles: Double?
+    var pedometerCacheFloors: Int?
+
     // What the Audio widget's last button press managed to do
     var audioLastAttempt: Date?
     var audioLastAction: String?
@@ -323,6 +338,7 @@ struct WeatherDebugSnapshot {
         // Read each cache past its expiry since an aged out entry still explains what the widget is showing
         let gitHubStored = gitHubCache.stored()
         let flightsStored = flightsCache.stored()
+        let pedometerStored = pedometerCache.stored()
 
         return WeatherDebugSnapshot(
             lastSuccess: SharedStore.weatherLastSuccess,
@@ -360,6 +376,17 @@ struct WeatherDebugSnapshot {
             flightsNearbyCount: SharedStore.flightsNearbyCount,
             flightsLookupCount: SharedStore.flightsLookupCount,
             flightsShownCount: SharedStore.flightsShownCount,
+            pedometerLastSuccess: SharedStore.pedometerLastSuccess,
+            pedometerLastAttempt: SharedStore.pedometerLastAttempt,
+            pedometerNextScheduled: SharedStore.pedometerNextScheduled,
+            pedometerLastFetchFailed: SharedStore.pedometerLastFetchFailed,
+            pedometerAvailable: PedometerService.isAvailable,
+            pedometerAuthorization: PedometerService.authorizationDescription,
+            pedometerCacheSavedAt: pedometerStored?.savedAt,
+            pedometerCacheByteCount: pedometerCache.storedByteCount,
+            pedometerCacheSteps: pedometerStored?.value.steps,
+            pedometerCacheMiles: pedometerStored?.value.miles,
+            pedometerCacheFloors: pedometerStored?.value.floors,
             audioLastAttempt: SharedStore.audioLastAttempt,
             audioLastAction: SharedStore.audioLastAction,
             audioLastSessionError: SharedStore.audioLastSessionError,
@@ -478,7 +505,7 @@ struct WeatherDebugView: View {
     var body: some View {
         NavigationStack {
             List {
-                Section("Weather Fetch Timing") {
+                Section {
                     LabeledRow("Last Success", DebugFormat.stamp(snapshot.lastSuccess))
                     LabeledRow("Last Attempt", DebugFormat.stamp(snapshot.lastAttempt))
                     LabeledRow("Next Scheduled", DebugFormat.stamp(snapshot.nextScheduled))
@@ -521,9 +548,13 @@ struct WeatherDebugView: View {
                                 .textSelection(.enabled)
                         }
                     }
+                } header: {
+                    Text("Weather Fetch Timing")
+                } footer: {
+                    Text("Next Scheduled is what the widget asked WidgetKit for, not a promise. Request URL is from the last success, with the key stripped out.")
                 }
 
-                Section("Weather Cache") {
+                Section {
                     // Report the blob itself so a stored but unreadable cache is not mistaken for a missing one
                     LabeledRow("Stored Size", snapshot.cacheByteCount.map { "\($0) bytes" } ?? "Not stored")
                     LabeledRow("Fetched At", DebugFormat.stamp(snapshot.cacheFetchedAt))
@@ -550,9 +581,13 @@ struct WeatherDebugView: View {
                             Text("None").foregroundStyle(.secondary)
                         }
                     }
+                } header: {
+                    Text("Weather Cache")
+                } footer: {
+                    Text("Days Still Usable drops on its own as days pass. The location shown is the one baked into the saved copy, not where you are now.")
                 }
 
-                Section("GitHub Fetch Timing") {
+                Section {
                     LabeledRow("Last Success", DebugFormat.stamp(snapshot.gitHubLastSuccess))
                     LabeledRow("Last Attempt", DebugFormat.stamp(snapshot.gitHubLastAttempt))
 
@@ -562,9 +597,13 @@ struct WeatherDebugView: View {
                         Text(snapshot.gitHubLastFetchFailed ? "Failed" : "Succeeded")
                             .foregroundStyle(snapshot.gitHubLastFetchFailed ? .red : .green)
                     }
+                } header: {
+                    Text("GitHub Fetch Timing")
+                } footer: {
+                    Text("Nothing is scheduled here because the widget asks for a reload an hour out rather than storing a time.")
                 }
 
-                Section("GitHub Cache") {
+                Section {
                     CacheStatusRow(savedAt: snapshot.gitHubCacheSavedAt, maximumAge: gitHubCache.maximumAge)
                     LabeledRow("Stored Size", snapshot.gitHubCacheByteCount.map { "\($0) bytes" } ?? "Not stored")
                     LabeledRow("Saved At", DebugFormat.stamp(snapshot.gitHubCacheSavedAt))
@@ -573,9 +612,13 @@ struct WeatherDebugView: View {
                     // Name whose data is cached since changing the username leaves the old profile on screen
                     LabeledRow("Cached User", snapshot.gitHubCacheLogin ?? "—")
                     LabeledRow("Weeks Stored", snapshot.gitHubCacheWeekCount.map { "\($0)" } ?? "—")
+                } header: {
+                    Text("GitHub Cache")
+                } footer: {
+                    Text("Cached User is whose graph is stored, so changing the username leaves the old account here until the next success. An expired copy is dropped rather than shown.")
                 }
 
-                Section("Nearby Flights Fetch Timing") {
+                Section {
                     LabeledRow("Last Success", DebugFormat.stamp(snapshot.flightsLastSuccess))
                     LabeledRow("Last Attempt", DebugFormat.stamp(snapshot.flightsLastAttempt))
                     LabeledRow("Next Scheduled", DebugFormat.stamp(snapshot.flightsNextScheduled))
@@ -590,18 +633,26 @@ struct WeatherDebugView: View {
                     LabeledRow("Aircraft Nearby", "\(snapshot.flightsNearbyCount)")
                     LabeledRow("Route Lookups", "\(snapshot.flightsLookupCount)")
                     LabeledRow("Flights Shown", "\(snapshot.flightsShownCount)")
+                } header: {
+                    Text("Nearby Flights Fetch Timing")
+                } footer: {
+                    Text("The counts narrow at each step: aircraft in range, then airline callsigns worth a route lookup, then the ones that fit the widget.")
                 }
 
-                Section("Nearby Flights Cache") {
+                Section {
                     CacheStatusRow(savedAt: snapshot.flightsCacheSavedAt, maximumAge: flightsCache.maximumAge)
                     LabeledRow("Stored Size", snapshot.flightsCacheByteCount.map { "\($0) bytes" } ?? "Not stored")
                     LabeledRow("Saved At", DebugFormat.stamp(snapshot.flightsCacheSavedAt))
                     LabeledRow("Expires At", DebugFormat.expiry(snapshot.flightsCacheSavedAt, maximumAge: flightsCache.maximumAge))
                     LabeledRow("Location", snapshot.flightsCacheLocation ?? "—")
                     LabeledRow("Flights Stored", snapshot.flightsCacheFlightCount.map { "\($0)" } ?? "—")
+                } header: {
+                    Text("Nearby Flights Cache")
+                } footer: {
+                    Text("Location is where the search ran from, so a copy saved elsewhere is no longer what is overhead.")
                 }
 
-                Section("Audio Widget Playback") {
+                Section {
                     LabeledRow("Last Button", snapshot.audioLastAction ?? "None")
                     LabeledRow("Last Press", DebugFormat.stamp(snapshot.audioLastAttempt))
 
@@ -624,6 +675,51 @@ struct WeatherDebugView: View {
                     if let error = snapshot.audioLastPlayerError {
                         LabeledRow("Player Error", error)
                     }
+                } header: {
+                    Text("Audio Widget Playback")
+                } footer: {
+                    Text("A session error means another app holds the audio; a player error means the sound itself failed. The widget cannot report either.")
+                }
+
+                Section {
+                    LabeledRow("Last Success", DebugFormat.stamp(snapshot.pedometerLastSuccess))
+                    LabeledRow("Last Attempt", DebugFormat.stamp(snapshot.pedometerLastAttempt))
+                    LabeledRow("Next Scheduled", DebugFormat.stamp(snapshot.pedometerNextScheduled))
+
+                    HStack {
+                        Text("Last Result")
+                        Spacer()
+                        Text(snapshot.pedometerLastFetchFailed ? "Failed" : "Succeeded")
+                            .foregroundStyle(snapshot.pedometerLastFetchFailed ? .red : .green)
+                    }
+
+                    // Separate a device that cannot count steps from one that has only been told not to
+                    HStack {
+                        Text("Step Counting")
+                        Spacer()
+                        Text(snapshot.pedometerAvailable ? "Available" : "Unavailable")
+                            .foregroundStyle(snapshot.pedometerAvailable ? .green : .red)
+                    }
+
+                    LabeledRow("Motion Access", snapshot.pedometerAuthorization)
+                } header: {
+                    Text("Pedometer Query Timing")
+                } footer: {
+                    Text("Step Counting is whether the hardware can answer at all, separate from Motion Access. A denial can only be undone in Settings.")
+                }
+
+                Section {
+                    CacheStatusRow(savedAt: snapshot.pedometerCacheSavedAt, maximumAge: pedometerCache.maximumAge)
+                    LabeledRow("Stored Size", snapshot.pedometerCacheByteCount.map { "\($0) bytes" } ?? "Not stored")
+                    LabeledRow("Saved At", DebugFormat.stamp(snapshot.pedometerCacheSavedAt))
+                    LabeledRow("Expires At", DebugFormat.expiry(snapshot.pedometerCacheSavedAt, maximumAge: pedometerCache.maximumAge))
+                    LabeledRow("Steps Stored", snapshot.pedometerCacheSteps.map { "\($0)" } ?? "—")
+                    LabeledRow("Miles Stored", snapshot.pedometerCacheMiles.map { String(format: "%.2f", $0) } ?? "—")
+                    LabeledRow("Floors Stored", snapshot.pedometerCacheFloors.map { "\($0)" } ?? "—")
+                } header: {
+                    Text("Pedometer Cache")
+                } footer: {
+                    Text("The last reading the device answered with. The widget only falls back to it when a query fails and the reading is still from today, since the counters start over at midnight.")
                 }
 
                 Section {
@@ -830,6 +926,7 @@ struct SettingsView: View {
                     LabeledRow("Current Reading Expires", "After 3 hours")
                     LabeledRow("GitHub Refresh", "Every hour")
                     LabeledRow("Nearby Flights Refresh", "Every 5 minutes")
+                    LabeledRow("Pedometer Refresh", "Every 15 minutes")
                 } header: {
                     Text("Refresh Policy")
                 } footer: {
@@ -862,37 +959,114 @@ struct SettingsView: View {
     }
 }
 
-// MARK: Settings Launcher
+// MARK: Launchers
+
+// Try a list of URLs in order until one of them opens
+enum CandidateOpener {
+    // Mark an https candidate app only so iOS hands it to the app that claims it instead of opening Safari
+    struct Candidate {
+        let string: String
+        let appOnly: Bool
+
+        init(_ string: String, appOnly: Bool = false) {
+            self.string = string
+            self.appOnly = appOnly
+        }
+    }
+
+    static func open(_ candidates: [Candidate], describing destination: String) {
+        open(candidates, at: 0, describing: destination)
+    }
+
+    // Walk the candidates in order and move on only once iOS reports a failure
+    private static func open(_ candidates: [Candidate], at index: Int, describing destination: String) {
+        guard index < candidates.count else {
+            print("Unable to open \(destination)")
+            return
+        }
+
+        let candidate = candidates[index]
+
+        guard let url = URL(string: candidate.string) else {
+            open(candidates, at: index + 1, describing: destination)
+            return
+        }
+
+        // An app only candidate fails rather than falling back to the browser, which lets the walk continue
+        let options: [UIApplication.OpenExternalURLOptionsKey: Any] = candidate.appOnly ? [.universalLinksOnly: true] : [:]
+
+        UIApplication.shared.open(url, options: options) { success in
+            if !success {
+                open(candidates, at: index + 1, describing: destination)
+            }
+        }
+    }
+}
 
 // Open the system Settings app from inside this app
 enum SettingsLauncher {
     // Ask for the root of Settings since panes stopped resolving and openSettingsURLString opens this app
     private static let rootCandidates = [
-        "App-Prefs:",
-        "prefs:"
+        CandidateOpener.Candidate("App-Prefs:"),
+        CandidateOpener.Candidate("prefs:")
     ]
 
     static func openSettings() {
-        open(rootCandidates, at: 0)
+        CandidateOpener.open(rootCandidates, describing: "Settings")
+    }
+}
+
+// Hand a widget tap off to the app that widget mirrors
+enum CompanionAppLauncher {
+    // Name the scheme each widget links with and the URLs that open its app
+    private static let destinations: [String: (name: String, candidates: [CandidateOpener.Candidate])] = [
+        "weatherwidget": ("Weather", [CandidateOpener.Candidate("weather://")]),
+        "monthwidget": ("Calendar", [CandidateOpener.Candidate("calshow://")]),
+
+        // Flightradar24 answers to its bundle identifier, and otherwise to the address its app claims
+        "planeswidget": ("Flightradar24", [
+            CandidateOpener.Candidate("se.resenatverket.FlightRadar24-Free://"),
+            CandidateOpener.Candidate("https://www.flightradar24.com/", appOnly: true)
+        ]),
+
+        // Fitness answers to its launch scheme rather than to its name
+        "stepswidget": ("Fitness", [CandidateOpener.Candidate("fitnessapp://")]), /// activitytoday:// opens it too
+
+        "githubwidget": ("GitHub", [CandidateOpener.Candidate("github://")]),
+
+        // Clock and Calculator answer to no scheme at all, so the helper shortcut is what opens them
+        "calcwidget": ("Calculator", [helper(opening: "calc")]),
+        "clockwidget": ("Clock", [helper(opening: "clock")]),
+        "analogwidget": ("Clock", [helper(opening: "clock")]),
+        "timerwidget": ("Clock", [helper(opening: "clock")])
+    ]
+
+    // Let one shortcut cover both by handing it the name of the app to open as its text input
+    static let helperShortcutName = "Widget Opener"
+
+    // The shortcut's iCloud link, which the Add page offers as a one tap install
+    static let helperShortcutLink = "https://www.icloud.com/shortcuts/43c6af4dc15f480ea39cd422f7dc3688"
+
+    private static func helper(opening target: String) -> CandidateOpener.Candidate {
+        var components = URLComponents()
+        components.scheme = "shortcuts"
+        components.host = "run-shortcut"
+        components.queryItems = [
+            URLQueryItem(name: "name", value: helperShortcutName),
+            URLQueryItem(name: "input", value: "text"),
+            URLQueryItem(name: "text", value: target)
+        ]
+
+        return CandidateOpener.Candidate(components.string ?? "")
     }
 
-    // Walk the candidates in order and move on only once iOS reports a failure
-    private static func open(_ candidates: [String], at index: Int) {
-        guard index < candidates.count else {
-            print("Unable to open Settings")
-            return
-        }
+    // Report whether the scheme was one of ours so the caller knows to stop routing the URL
+    @discardableResult
+    static func open(for scheme: String?) -> Bool {
+        guard let scheme, let destination = destinations[scheme] else { return false }
 
-        guard let url = URL(string: candidates[index]) else {
-            open(candidates, at: index + 1)
-            return
-        }
-
-        UIApplication.shared.open(url, options: [:]) { success in
-            if !success {
-                open(candidates, at: index + 1)
-            }
-        }
+        CandidateOpener.open(destination.candidates, describing: destination.name)
+        return true
     }
 }
 
@@ -959,21 +1133,22 @@ enum WidgetCatalog {
         WidgetSummary(name: "Calculator", icon: "plus.forwardslash.minus", detail: "A working calculator that mirrors the default app."),
         WidgetSummary(name: "2048", icon: "square.grid.2x2", detail: "Play a full game of 2048 directly on your home screen."),
         WidgetSummary(name: "Audio", icon: "speaker.wave.2", detail: "Play and pause music directly in the background."),
-        WidgetSummary(name: "Count", icon: "plus.forwardslash.minus", detail: "Interact with buttons to increment or reset a counter."),
+        WidgetSummary(name: "Count", icon: "number", detail: "Interact with buttons to increment or reset a counter."),
         WidgetSummary(name: "Clock (Analog)", icon: "clock", detail: "Display one of three various analog clocks."),
         WidgetSummary(name: "Clock (Digital)", icon: "textformat.123", detail: "Display digital clocks shown in various formats."),
-        WidgetSummary(name: "Timer", icon: "timer", detail: "Displays the time counting down from 1 minute."),
+        WidgetSummary(name: "Timer", icon: "timer", detail: "Set a countdown by the minute, then press play to start."),
+        WidgetSummary(name: "Pedometer", icon: "figure.walk", detail: "Shows your steps, miles, and floors climbed today."),
         WidgetSummary(name: "Birthday", icon: "birthday.cake", detail: "Shows a user's life progress based on their birthday."),
         WidgetSummary(name: "RPS Game", icon: "hand.raised", detail: "Throw against the widget and see who wins."),
         WidgetSummary(name: "Flights", icon: "airplane", detail: "Lists the three closest flights overhead."),
-        WidgetSummary(name: "Month", icon: "calendar", detail: "Displays the current month with dates."),
+        WidgetSummary(name: "Month", icon: "calendar", detail: "Display the current month and page through the ones on either side."),
         WidgetSummary(name: "Moon", icon: "moonphase.waxing.gibbous", detail: "Shows the current moon phase and how much is lit."),
         WidgetSummary(name: "Progress", icon: "chart.bar", detail: "Shows how far you are through the day, week, month, and year."),
         WidgetSummary(name: "Input", icon: "keyboard", detail: "Displays inputted text that can be deep linked."),
         WidgetSummary(name: "Notes", icon: "note.text", detail: "Displays text you write in the app, updated live."),
         WidgetSummary(name: "Achievements", icon: "trophy", detail: "Track your use of these widgets and unlock badges for it."),
         WidgetSummary(name: "GitHub", icon: "chevron.left.forwardslash.chevron.right", detail: "Shows contribution graph and profile stats for a user."),
-        WidgetSummary(name: "Live", icon: "play.rectangle", detail: "Plays a looping rickroll animation, no reloads required."),
+        WidgetSummary(name: "Live", icon: "play.rectangle", detail: "Plays a looping rickroll animation, which shouldn't be possible."),
         WidgetSummary(name: "Image", icon: "photo", detail: "Displays an extra large image of Minecraft.")
     ]
 
@@ -1146,14 +1321,14 @@ struct ContentView: View {
                 .tag(4)
         }
         .onOpenURL { url in
-            if url.scheme == "weatherwidget" {
-                if url.host == "apple" {
-                    if let weatherURL = URL(string: "weather://") {
-                        UIApplication.shared.open(weatherURL)
-                    }
-                    return
-                }
+            // Keep the top of the Weather widget pointed at the Location page rather than the Weather app
+            if url.scheme == "weatherwidget" && url.host != "apple" {
                 selectedTab = 2
+                return
+            }
+
+            // Bounce the widgets that mirror a stock app straight through to it
+            if CompanionAppLauncher.open(for: url.scheme) {
                 return
             }
 
@@ -1194,6 +1369,9 @@ struct ContentView: View {
             // Keep the Achievements widget honest about today and how many widgets are installed
             SharedStore.recordActiveDay()
             SharedStore.refreshInstalledWidgetCount()
+
+            // Ask for motion access here since the Pedometer widget cannot present a prompt itself
+            PedometerService.requestAccess()
         }
     }
 
@@ -1205,38 +1383,68 @@ struct ContentView: View {
             .pageChrome(title: "About", tag: 0, chrome: chrome)
     }
 
+    // Parse the markdown here since interpolating a URL into a Text turns the destination into a format placeholder
+    private var helperShortcutInstall: AttributedString {
+        let markdown = "Add [\(CompanionAppLauncher.helperShortcutName)](\(CompanionAppLauncher.helperShortcutLink)) and keep the name it arrives with. Until it exists, those taps land in Shortcuts, while every other widget opens its app on its own."
+        return (try? AttributedString(markdown: markdown)) ?? AttributedString(markdown)
+    }
+
     // Walk through adding a widget to the home screen
     private var addWidgetsTab: some View {
         ScrollView {
             VStack(alignment: .leading) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("1. From the Home Screen, touch and hold on an empty area of your screen until the apps jiggle.")
-
-                    Text("2. Tap the Edit button in the upper-left corner, the select the Add Widgets button.")
-
-                    Text("3. Scroll down to the Custom Widgets app section and select your desired widget.")
-
-                    Text("4. Add the widget, move it, then tap the Done button in the upper-right corner.")
-                }
-                .font(.system(size: 16))
-                .padding(.bottom, 8)
-
-                Image("AddWidgets")
-                    .resizable()
-                    .aspectRatio(contentMode: .fit)
-                    .frame(width: 100)
-                    .cornerRadius(8)
+                Text("Widgets:")
                     .padding(.bottom, 8)
+                    .font(.system(size: 18))
+
+                HStack(alignment: .top, spacing: 12) {
+                    Image("AddWidgets")
+                        .resizable()
+                        .aspectRatio(contentMode: .fit)
+                        .frame(width: 100)
+                        .cornerRadius(8)
+
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("1. From the Home Screen, touch and hold on an empty area of your screen until the apps jiggle.")
+
+                        Text("2. Tap the Edit button in the upper-left corner, the select the Add Widgets button.")
+
+                        Text("3. Scroll down to the Custom Widgets app section and select your desired widget.")
+
+                        Text("4. Add the widget, move it, then tap the Done button in the upper-right corner.")
+                    }
+                    .font(.system(size: 16))
+                }
+                .padding(.bottom, 8)
 
                 Text("For more information, please visit Apple Support: https://support.apple.com/en-us/118610")
                     .font(.system(size: 16))
+                    .padding(.bottom, 16)
+
+                Text("Helper Shortcut:")
+                    .padding(.bottom, 8)
+                    .font(.system(size: 18))
+
+                Text("Tapping a widget opens the app it mirrors. Clock and Calculator answer to no URL of their own, so those taps go through a shortcut instead.")
+                    .padding(.bottom, 8)
+                    .font(.system(size: 16))
+
+                Group {
+                    if !CompanionAppLauncher.helperShortcutLink.isEmpty {
+                        Text(helperShortcutInstall)
+                    } else {
+                        Text("In [Shortcuts](https://apps.apple.com/app/shortcuts/id915249334), make one shortcut named `\(CompanionAppLauncher.helperShortcutName)` that takes Shortcut Input, opens Calculator when that input contains `calc`, and otherwise opens Clock. The name has to match exactly. Until it exists, those taps land in Shortcuts, while every other widget opens its app on its own.")
+                    }
+                }
+                .font(.system(size: 16))
+                .tint(.blue)
 
                 Spacer()
             }
             .padding(.horizontal, 20)
             .padding(.top, 8)
         }
-        .pageChrome(title: "Add Widgets", tag: 1, chrome: chrome)
+        .pageChrome(title: "Add", tag: 1, chrome: chrome)
     }
 
     // Show the live fix beside the map and the resolved address
@@ -1421,7 +1629,7 @@ struct ContentView: View {
                     .font(.system(size: 16))
 
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("Weather - Sign up at [openweathermap.org](https://home.openweathermap.org/users/sign_up), subscribe to the free One Call API 3.0 plan (requires card), then copy your key from the API keys tab.")
+                    Text("Weather - Sign up at [openweathermap.org](https://home.openweathermap.org/users/sign_up), subscribe to the free One Call API 3.0 plan (requires a credit card), then copy your key from the API keys tab.")
 
                     Text("GitHub - On [github.com](https://github.com/settings/tokens), generate a classic token with the `read:user` and `read:org` scopes and copy it as its only shown once, then paste it into the widget along with your username.")
                 }

@@ -43,7 +43,7 @@ enum RPS {
 }
 
 // Share the kind under its original spelling so the intent can reload without orphaning it
-private let rpsKind = "RockPaperScissorsWidget"
+private let rpsKind = "RPSWidget"
 
 // MARK: Storage
 

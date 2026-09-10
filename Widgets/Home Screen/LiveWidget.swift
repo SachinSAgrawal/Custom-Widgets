@@ -135,7 +135,7 @@ struct LiveWidget: Widget {
         .contentMarginsDisabled()
         .containerBackgroundRemovable(false)
         .configurationDisplayName("Live")
-        .description("Plays a looping rickroll animation, no reloads required.")
+        .description("Plays a looping rickroll animation, which shouldn't be possible.")
         .supportedFamilies([.systemLarge])
     }
 }

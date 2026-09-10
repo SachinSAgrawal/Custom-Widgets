@@ -82,36 +82,41 @@ struct AnalogEntry: TimelineEntry {
 struct AnalogWidgetEntryView: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.widgetRenderingMode) private var renderingMode
+    @Environment(\.redactionReasons) private var redactionReasons
     var entry: AnalogProvider.Entry
 
-    // Tint only the top half of the bar so it reads as a hand when rotated about its center
-    private func handGradient(_ color: Color) -> LinearGradient {
-        LinearGradient(
-            gradient: Gradient(stops: [
-                .init(color: color, location: 0.5),
-                .init(color: .clear, location: 0.5)
-            ]),
-            startPoint: .top,
-            endPoint: .bottom
-        )
+    // Draw both hands as a rounded bar carried on a thinner stalk, measured out from the pivot
+    private func hand(width: CGFloat, length: CGFloat, angle: Double) -> some View {
+        VStack(spacing: 0) {
+            Capsule()
+                .fill(handColor)
+                .frame(width: width, height: length * 0.75)
+            Rectangle()
+                .fill(handColor)
+                .frame(width: width * 0.42, height: length * 0.25)
+        }
+
+        // Hang the hand off the top of a box twice as tall so it still turns about the pivot
+        .frame(height: length * 2, alignment: .top)
+
+        // Keep the hands solid in full color and lean on a shadow to lift them off the face instead
+        .rotationEffect(.degrees(angle), anchor: .center)
+        .shadow(color: isFullColor ? .black.opacity(0.25) : .clear, radius: 1.5, y: 1)
     }
 
-    // Draw both hands the same way since the gradient already hides the half below the pivot
-    private func hand(width: CGFloat, length: CGFloat, angle: Double) -> some View {
-        RoundedRectangle(cornerRadius: 4)
-            .fill(handGradient(handColor))
-            .frame(width: width, height: length)
-
-            // Keep the hands solid in full color and lean on a shadow to lift them off the face instead
-            .opacity(isFullColor ? 1 : 0.8)
-            .rotationEffect(.degrees(angle), anchor: .center)
-            .shadow(color: isFullColor ? .black.opacity(0.25) : .clear, radius: 1.5, y: 1)
+    // Fill the middle so the hands stop under the donut rather than crossing the pivot
+    private func knob(diameter: CGFloat, ring: Color, lineWidth: CGFloat) -> some View {
+        Circle()
+            .fill(faceColor)
+            .overlay(Circle().strokeBorder(ring, lineWidth: lineWidth))
+            .frame(width: diameter, height: diameter)
     }
 
     // Fade the face in tinted mode so the hands drawn in the tint still read against it
     private var isFullColor: Bool { renderingMode == .fullColor }
-    private var faceColor: Color { isFullColor ? .white : .white.opacity(0.35) }
+    private var faceColor: Color { isFullColor ? .white : .white.opacity(0.2) }
     private var handColor: Color { isFullColor ? Color(red: 0.15, green: 0.16, blue: 0.2) : .white }
+    private var handOpacity: Double { isFullColor ? 1 : 0.9 }
 
     // Derive the hand angles from the entry time measured clockwise from 12 o'clock
     private var timeComponents: DateComponents {
@@ -128,6 +133,29 @@ struct AnalogWidgetEntryView: View {
         Double(timeComponents.minute ?? 0) / 60 * 360
     }
 
+    // Anchor a stopwatch to a whole minute in the past so its seconds digits are the wall clock's
+    private var secondsReference: Date {
+        let seconds = entry.date.timeIntervalSinceReferenceDate
+        return Date(timeIntervalSinceReferenceDate: (seconds / 60).rounded(.down) * 60 - 60)
+    }
+
+    // Let the system tick the second hand since the widget only gets an entry a minute
+    private var secondHand: some View {
+        let size = Self.faceHalf * 2
+
+        // Every glyph in the font is blank but the ligature the two seconds digits fold into
+        return Text(secondsReference, style: .timer)
+            .font(.custom("ClockHand-Regular", fixedSize: size))
+            .foregroundStyle(isFullColor ? .orange : handColor)
+
+            // Pin the glyph the timer draws last over the face and clip the rest of the time away
+            .frame(width: size * 9, height: size, alignment: .trailing)
+            .multilineTextAlignment(.trailing)
+            .offset(x: -size * 4)
+            .frame(width: size, height: size)
+            .clipped()
+    }
+
     var body: some View {
         ZStack {
             face
@@ -135,22 +163,30 @@ struct AnalogWidgetEntryView: View {
             switch entry.style {
             case .numerals:
                 minuteTicks
-                numerals(1..<13, size: 11, radius: 44)
+                numerals(1..<13, size: 13, radius: 44)
             case .ticks:
                 hourTicks
             case .squircle:
                 squircleTicks
-                numerals([12, 3, 6, 9], size: 14, radius: 34)
+                numerals([12, 3, 6, 9], size: 18, radius: 34)
             }
 
-            // Position both hands from the entry time
-            hand(width: 6, length: 74, angle: hourAngle)
-            hand(width: 4, length: 104, angle: minuteAngle)
+            // Position the slow hands from the entry time and cap them off under the outer donut
+            ZStack {
+                hand(width: 6, length: 37, angle: hourAngle)
+                hand(width: 6, length: 52, angle: minuteAngle)
+                knob(diameter: 10, ring: handColor, lineWidth: 1.6)
+            }
 
-            // Center knob
-            Circle()
-                .fill(isFullColor ? Color.orange : handColor)
-                .frame(width: 10, height: 10)
+            // Flatten them first or clear mode stacks every overlap up into a brighter shade
+            .compositingGroup()
+            .opacity(handOpacity)
+
+            // Leave the timer out of a placeholder since redacting it would block out the face
+            if !redactionReasons.contains(.placeholder) { secondHand }
+
+            // Cap the second hand under a donut of its own
+            knob(diameter: 6.8, ring: isFullColor ? .orange : handColor, lineWidth: 2)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .containerBackground(WidgetTheme.background(for: colorScheme, accent: .orange), for: .widget)
@@ -175,9 +211,9 @@ struct AnalogWidgetEntryView: View {
     // Clock I: sixty minute ticks around the rim with every fifth one bolder
     private var minuteTicks: some View {
         ForEach(0..<60, id: \.self) { tick in
-            RoundedRectangle(cornerRadius: 0.5)
+            Capsule()
                 .fill(handColor.opacity(tick % 5 == 0 ? 0.7 : 0.35))
-                .frame(width: tick % 5 == 0 ? 2 : 1, height: 6)
+                .frame(width: 1.5, height: 6)
                 .offset(y: -58)
                 .rotationEffect(.degrees(Double(tick) / 60 * 360))
         }
@@ -199,9 +235,9 @@ struct AnalogWidgetEntryView: View {
     // Clock II: twelve equal hour ticks with no numerals
     private var hourTicks: some View {
         ForEach(0..<12, id: \.self) { tick in
-            RoundedRectangle(cornerRadius: 1)
+            Capsule()
                 .fill(handColor.opacity(0.6))
-                .frame(width: 3, height: 16)
+                .frame(width: 4, height: 16)
                 .offset(y: -54)
                 .rotationEffect(.degrees(Double(tick) / 12 * 360))
         }
@@ -233,9 +269,9 @@ struct AnalogWidgetEntryView: View {
 
             // Run the hour marks twice as long inward so every tick still ends on the same edge
             let length: Double = isHour ? 12 : 6
-            RoundedRectangle(cornerRadius: 0.5)
+            Capsule()
                 .fill(handColor.opacity(isHour ? 0.7 : 0.35))
-                .frame(width: isHour ? 2 : 1, height: length)
+                .frame(width: 1, height: length)
                 .offset(y: -squircleRadius(atDegrees: angle, inset: 5 + length / 2))
                 .rotationEffect(.degrees(angle))
         }
@@ -251,6 +287,8 @@ struct AnalogWidget: Widget {
     var body: some WidgetConfiguration {
         AppIntentConfiguration(kind: kind, intent: AnalogConfigurationIntent.self, provider: AnalogProvider()) { entry in
             AnalogWidgetEntryView(entry: entry)
+                // Open the Clock app
+                .widgetURL(URL(string: "analogwidget://clock"))
         }
         .configurationDisplayName("Clock 1")
         .description("Display one of three various analog clocks.")

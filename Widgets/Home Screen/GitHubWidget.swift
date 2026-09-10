@@ -8,7 +8,6 @@
 import WidgetKit
 import SwiftUI
 import AppIntents
-import UIKit
 
 // MARK: Configuration
 
@@ -537,6 +536,8 @@ struct GitHubWidget: Widget {
     var body: some WidgetConfiguration {
         AppIntentConfiguration(kind: kind, intent: GitHubConfigurationIntent.self, provider: GitHubProvider()) { entry in
             GitHubWidgetEntryView(entry: entry)
+                // Open the GitHub app
+                .widgetURL(URL(string: "githubwidget://profile"))
         }
         .configurationDisplayName("GitHub")
         .description("Shows contribution graph and profile stats for a user.")

@@ -38,8 +38,8 @@
 		03F318B82C2A491D0062A966 /* MonthWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03F318B62C2A491D0062A966 /* MonthWidget.swift */; };
 		03F318C52C2A73240062A966 /* WeatherWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03F318C42C2A73240062A966 /* WeatherWidget.swift */; };
 		03F318C62C2A73240062A966 /* WeatherWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03F318C42C2A73240062A966 /* WeatherWidget.swift */; };
-		0AB1000000000000000B0002 /* BirthdayWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AB1000000000000000B0001 /* BirthdayWidget.swift */; };
-		0AB1000000000000000B0003 /* BirthdayWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AB1000000000000000B0001 /* BirthdayWidget.swift */; };
+		0AB1000000000000000B0002 /* LifeWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AB1000000000000000B0001 /* LifeWidget.swift */; };
+		0AB1000000000000000B0003 /* LifeWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AB1000000000000000B0001 /* LifeWidget.swift */; };
 		0AB1000000000000000B0012 /* GitHubWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AB1000000000000000B0011 /* GitHubWidget.swift */; };
 		0AB1000000000000000B0013 /* GitHubWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AB1000000000000000B0011 /* GitHubWidget.swift */; };
 		0AB1000000000000000B0022 /* WidgetTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AB1000000000000000B0021 /* WidgetTheme.swift */; };
@@ -49,15 +49,17 @@
 		0AB1000000000000000B0042 /* NotesWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AB1000000000000000B0041 /* NotesWidget.swift */; };
 		0AB1000000000000000B0043 /* NotesWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AB1000000000000000B0041 /* NotesWidget.swift */; };
 		0AB1000000000000000B0053 /* AnalogWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AB1000000000000000B0051 /* AnalogWidget.swift */; };
-		0AB1000000000000000B0083 /* ProgressWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AB1000000000000000B0081 /* ProgressWidget.swift */; };
-		0AB1000000000000000B0093 /* CalculatorWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AB1000000000000000B0091 /* CalculatorWidget.swift */; };
-		0AB1000000000000000B00A3 /* Game2048Widget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AB1000000000000000B00A1 /* Game2048Widget.swift */; };
+		0AB1000000000000000B0083 /* SpansWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AB1000000000000000B0081 /* SpansWidget.swift */; };
+		0AB1000000000000000B0093 /* CalcWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AB1000000000000000B0091 /* CalcWidget.swift */; };
+		0AB1000000000000000B00A3 /* 2048Widget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AB1000000000000000B00A1 /* 2048Widget.swift */; };
 		0AB1000000000000000B00B3 /* RPSWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AB1000000000000000B00B1 /* RPSWidget.swift */; };
-		0AB1000000000000000B00C3 /* FlightsWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AB1000000000000000B00C1 /* FlightsWidget.swift */; };
+		0AB1000000000000000B00C3 /* PlanesWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AB1000000000000000B00C1 /* PlanesWidget.swift */; };
 		0AB1000000000000000B00D3 /* MoonWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AB1000000000000000B00D1 /* MoonWidget.swift */; };
-		0AB1000000000000000B00E3 /* AchievementsWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AB1000000000000000B00E1 /* AchievementsWidget.swift */; };
+		0AB1000000000000000B00E3 /* BadgesWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AB1000000000000000B00E1 /* BadgesWidget.swift */; };
 		0AB1000000000000000B00F2 /* LiveWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AB1000000000000000B00F1 /* LiveWidget.swift */; };
 		0AB1000000000000000B00F3 /* LiveWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AB1000000000000000B00F1 /* LiveWidget.swift */; };
+		0AB1000000000000000B0102 /* StepsWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AB1000000000000000B0101 /* StepsWidget.swift */; };
+		0AB1000000000000000B0103 /* StepsWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AB1000000000000000B0101 /* StepsWidget.swift */; };
 		0AB10000000000000D000000 /* AnimFont0-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 0AB10000000000000C000000 /* AnimFont0-Regular.ttf */; };
 		0AB10000000000000D000001 /* AnimFont1-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 0AB10000000000000C000001 /* AnimFont1-Regular.ttf */; };
 		0AB10000000000000D000002 /* AnimFont2-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 0AB10000000000000C000002 /* AnimFont2-Regular.ttf */; };
@@ -75,6 +77,7 @@
 		0AB10000000000000D000014 /* AnimFont14-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 0AB10000000000000C000014 /* AnimFont14-Regular.ttf */; };
 		0AB10000000000000D000015 /* AnimFont15-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 0AB10000000000000C000015 /* AnimFont15-Regular.ttf */; };
 		0AB10000000000000D000016 /* AnimBlink-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 0AB10000000000000C000016 /* AnimBlink-Regular.ttf */; };
+		0AB10000000000000D000017 /* ClockHand-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 0AB10000000000000C000017 /* ClockHand-Regular.ttf */; };
 		0AB10000000000000E000000 /* AnimFont0-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 0AB10000000000000C000000 /* AnimFont0-Regular.ttf */; };
 		0AB10000000000000E000001 /* AnimFont1-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 0AB10000000000000C000001 /* AnimFont1-Regular.ttf */; };
 		0AB10000000000000E000002 /* AnimFont2-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 0AB10000000000000C000002 /* AnimFont2-Regular.ttf */; };
@@ -92,16 +95,17 @@
 		0AB10000000000000E000014 /* AnimFont14-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 0AB10000000000000C000014 /* AnimFont14-Regular.ttf */; };
 		0AB10000000000000E000015 /* AnimFont15-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 0AB10000000000000C000015 /* AnimFont15-Regular.ttf */; };
 		0AB10000000000000E000016 /* AnimBlink-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 0AB10000000000000C000016 /* AnimBlink-Regular.ttf */; };
+		0AB10000000000000E000017 /* ClockHand-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 0AB10000000000000C000017 /* ClockHand-Regular.ttf */; };
 		0AB10000000000000F000000 /* CountWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03C8674C2C399B49001FEDCB /* CountWidget.swift */; };
 		0AB10000000000000F000001 /* InputWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03F318982C2A0A940062A966 /* InputWidget.swift */; };
 		0AB10000000000000F000003 /* AnalogWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AB1000000000000000B0051 /* AnalogWidget.swift */; };
-		0AB10000000000000F000004 /* ProgressWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AB1000000000000000B0081 /* ProgressWidget.swift */; };
-		0AB10000000000000F000005 /* CalculatorWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AB1000000000000000B0091 /* CalculatorWidget.swift */; };
-		0AB10000000000000F000006 /* Game2048Widget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AB1000000000000000B00A1 /* Game2048Widget.swift */; };
+		0AB10000000000000F000004 /* SpansWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AB1000000000000000B0081 /* SpansWidget.swift */; };
+		0AB10000000000000F000005 /* CalcWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AB1000000000000000B0091 /* CalcWidget.swift */; };
+		0AB10000000000000F000006 /* 2048Widget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AB1000000000000000B00A1 /* 2048Widget.swift */; };
 		0AB10000000000000F000007 /* RPSWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AB1000000000000000B00B1 /* RPSWidget.swift */; };
-		0AB10000000000000F000008 /* FlightsWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AB1000000000000000B00C1 /* FlightsWidget.swift */; };
+		0AB10000000000000F000008 /* PlanesWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AB1000000000000000B00C1 /* PlanesWidget.swift */; };
 		0AB10000000000000F000009 /* MoonWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AB1000000000000000B00D1 /* MoonWidget.swift */; };
-		0AB10000000000000F000010 /* AchievementsWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AB1000000000000000B00E1 /* AchievementsWidget.swift */; };
+		0AB10000000000000F000010 /* BadgesWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AB1000000000000000B00E1 /* BadgesWidget.swift */; };
 		0AB10000000000000F000012 /* LocationNaming.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AB10000000000000F000011 /* LocationNaming.swift */; };
 		0AB10000000000000F000013 /* LocationNaming.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AB10000000000000F000011 /* LocationNaming.swift */; };
 /* End PBXBuildFile section */
@@ -159,7 +163,7 @@
 		03F318B32C2A490C0062A966 /* ImageWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageWidget.swift; sourceTree = "<group>"; };
 		03F318B62C2A491D0062A966 /* MonthWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MonthWidget.swift; sourceTree = "<group>"; };
 		03F318C42C2A73240062A966 /* WeatherWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeatherWidget.swift; sourceTree = "<group>"; };
-		0AB1000000000000000B0001 /* BirthdayWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BirthdayWidget.swift; sourceTree = "<group>"; };
+		0AB1000000000000000B0001 /* LifeWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LifeWidget.swift; sourceTree = "<group>"; };
 		0AB1000000000000000B0011 /* GitHubWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GitHubWidget.swift; sourceTree = "<group>"; };
 		0AB1000000000000000B0021 /* WidgetTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetTheme.swift; sourceTree = "<group>"; };
 		0AB1000000000000000B0031 /* SharedStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedStore.swift; sourceTree = "<group>"; };
@@ -167,14 +171,15 @@
 		0AB1000000000000000B0051 /* AnalogWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalogWidget.swift; sourceTree = "<group>"; };
 		0AB1000000000000000B0061 /* CustomWidgets.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = CustomWidgets.entitlements; sourceTree = "<group>"; };
 		0AB1000000000000000B0071 /* Widgets.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Widgets.entitlements; sourceTree = "<group>"; };
-		0AB1000000000000000B0081 /* ProgressWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressWidget.swift; sourceTree = "<group>"; };
-		0AB1000000000000000B0091 /* CalculatorWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalculatorWidget.swift; sourceTree = "<group>"; };
-		0AB1000000000000000B00A1 /* Game2048Widget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Game2048Widget.swift; sourceTree = "<group>"; };
+		0AB1000000000000000B0081 /* SpansWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpansWidget.swift; sourceTree = "<group>"; };
+		0AB1000000000000000B0091 /* CalcWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalcWidget.swift; sourceTree = "<group>"; };
+		0AB1000000000000000B00A1 /* 2048Widget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = 2048Widget.swift; sourceTree = "<group>"; };
 		0AB1000000000000000B00B1 /* RPSWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RPSWidget.swift; sourceTree = "<group>"; };
-		0AB1000000000000000B00C1 /* FlightsWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlightsWidget.swift; sourceTree = "<group>"; };
+		0AB1000000000000000B00C1 /* PlanesWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanesWidget.swift; sourceTree = "<group>"; };
 		0AB1000000000000000B00D1 /* MoonWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoonWidget.swift; sourceTree = "<group>"; };
-		0AB1000000000000000B00E1 /* AchievementsWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AchievementsWidget.swift; sourceTree = "<group>"; };
+		0AB1000000000000000B00E1 /* BadgesWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BadgesWidget.swift; sourceTree = "<group>"; };
 		0AB1000000000000000B00F1 /* LiveWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveWidget.swift; sourceTree = "<group>"; };
+		0AB1000000000000000B0101 /* StepsWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StepsWidget.swift; sourceTree = "<group>"; };
 		0AB10000000000000C000000 /* AnimFont0-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "AnimFont0-Regular.ttf"; sourceTree = "<group>"; };
 		0AB10000000000000C000001 /* AnimFont1-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "AnimFont1-Regular.ttf"; sourceTree = "<group>"; };
 		0AB10000000000000C000002 /* AnimFont2-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "AnimFont2-Regular.ttf"; sourceTree = "<group>"; };
@@ -192,6 +197,7 @@
 		0AB10000000000000C000014 /* AnimFont14-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "AnimFont14-Regular.ttf"; sourceTree = "<group>"; };
 		0AB10000000000000C000015 /* AnimFont15-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "AnimFont15-Regular.ttf"; sourceTree = "<group>"; };
 		0AB10000000000000C000016 /* AnimBlink-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "AnimBlink-Regular.ttf"; sourceTree = "<group>"; };
+		0AB10000000000000C000017 /* ClockHand-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "ClockHand-Regular.ttf"; sourceTree = "<group>"; };
 		0AB10000000000000F000011 /* LocationNaming.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationNaming.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -300,25 +306,26 @@
 		03F318B92C2A4A210062A966 /* Home Screen */ = {
 			isa = PBXGroup;
 			children = (
+				0AB1000000000000000B0091 /* CalcWidget.swift */,
+				0AB1000000000000000B00A1 /* 2048Widget.swift */,
 				035769312C3A1BD600A00DAA /* AudioWidget.swift */,
 				03C8674C2C399B49001FEDCB /* CountWidget.swift */,
+				0AB1000000000000000B0051 /* AnalogWidget.swift */,
 				03F318AD2C2A3ACE0062A966 /* ClockWidget.swift */,
 				03F318B02C2A3AE50062A966 /* TimerWidget.swift */,
-				03F318B62C2A491D0062A966 /* MonthWidget.swift */,
-				03F318982C2A0A940062A966 /* InputWidget.swift */,
-				03F318B32C2A490C0062A966 /* ImageWidget.swift */,
-				0AB1000000000000000B0001 /* BirthdayWidget.swift */,
-				0AB1000000000000000B0011 /* GitHubWidget.swift */,
-				0AB1000000000000000B0041 /* NotesWidget.swift */,
-				0AB1000000000000000B0051 /* AnalogWidget.swift */,
-				0AB1000000000000000B0081 /* ProgressWidget.swift */,
-				0AB1000000000000000B0091 /* CalculatorWidget.swift */,
-				0AB1000000000000000B00A1 /* Game2048Widget.swift */,
+				0AB1000000000000000B0101 /* StepsWidget.swift */,
+				0AB1000000000000000B0001 /* LifeWidget.swift */,
 				0AB1000000000000000B00B1 /* RPSWidget.swift */,
-				0AB1000000000000000B00C1 /* FlightsWidget.swift */,
+				0AB1000000000000000B00C1 /* PlanesWidget.swift */,
+				03F318B62C2A491D0062A966 /* MonthWidget.swift */,
 				0AB1000000000000000B00D1 /* MoonWidget.swift */,
-				0AB1000000000000000B00E1 /* AchievementsWidget.swift */,
+				0AB1000000000000000B0081 /* SpansWidget.swift */,
+				03F318982C2A0A940062A966 /* InputWidget.swift */,
+				0AB1000000000000000B0041 /* NotesWidget.swift */,
+				0AB1000000000000000B00E1 /* BadgesWidget.swift */,
+				0AB1000000000000000B0011 /* GitHubWidget.swift */,
 				0AB1000000000000000B00F1 /* LiveWidget.swift */,
+				03F318B32C2A490C0062A966 /* ImageWidget.swift */,
 			);
 			path = "Home Screen";
 			sourceTree = "<group>";
@@ -351,6 +358,7 @@
 				0AB10000000000000C000014 /* AnimFont14-Regular.ttf */,
 				0AB10000000000000C000015 /* AnimFont15-Regular.ttf */,
 				0AB10000000000000C000016 /* AnimBlink-Regular.ttf */,
+				0AB10000000000000C000017 /* ClockHand-Regular.ttf */,
 			);
 			path = Fonts;
 			sourceTree = "<group>";
@@ -455,6 +463,7 @@
 				0AB10000000000000E000014 /* AnimFont14-Regular.ttf in Resources */,
 				0AB10000000000000E000015 /* AnimFont15-Regular.ttf in Resources */,
 				0AB10000000000000E000016 /* AnimBlink-Regular.ttf in Resources */,
+				0AB10000000000000E000017 /* ClockHand-Regular.ttf in Resources */,
 				03F318342C29F89C0062A966 /* Preview Assets.xcassets in Resources */,
 				03E6E7D32C4744FF004AD1F9 /* screenshot1.png in Resources */,
 				03E6E7D02C4744FF004AD1F9 /* screenshot3.png in Resources */,
@@ -489,6 +498,7 @@
 				0AB10000000000000D000014 /* AnimFont14-Regular.ttf in Resources */,
 				0AB10000000000000D000015 /* AnimFont15-Regular.ttf in Resources */,
 				0AB10000000000000D000016 /* AnimBlink-Regular.ttf in Resources */,
+				0AB10000000000000D000017 /* ClockHand-Regular.ttf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -506,7 +516,7 @@
 				03F318B42C2A490C0062A966 /* ImageWidget.swift in Sources */,
 				03F3182D2C29F89A0062A966 /* CustomWidgetsApp.swift in Sources */,
 				03F318B12C2A3AE50062A966 /* TimerWidget.swift in Sources */,
-				0AB1000000000000000B0003 /* BirthdayWidget.swift in Sources */,
+				0AB1000000000000000B0003 /* LifeWidget.swift in Sources */,
 				0AB1000000000000000B0013 /* GitHubWidget.swift in Sources */,
 				0AB1000000000000000B0023 /* WidgetTheme.swift in Sources */,
 				0AB1000000000000000B0032 /* SharedStore.swift in Sources */,
@@ -515,14 +525,15 @@
 				0AB10000000000000F000000 /* CountWidget.swift in Sources */,
 				0AB10000000000000F000001 /* InputWidget.swift in Sources */,
 				0AB10000000000000F000003 /* AnalogWidget.swift in Sources */,
-				0AB10000000000000F000004 /* ProgressWidget.swift in Sources */,
-				0AB10000000000000F000005 /* CalculatorWidget.swift in Sources */,
-				0AB10000000000000F000006 /* Game2048Widget.swift in Sources */,
+				0AB10000000000000F000004 /* SpansWidget.swift in Sources */,
+				0AB10000000000000F000005 /* CalcWidget.swift in Sources */,
+				0AB10000000000000F000006 /* 2048Widget.swift in Sources */,
 				0AB10000000000000F000007 /* RPSWidget.swift in Sources */,
-				0AB10000000000000F000008 /* FlightsWidget.swift in Sources */,
+				0AB10000000000000F000008 /* PlanesWidget.swift in Sources */,
 				0AB10000000000000F000009 /* MoonWidget.swift in Sources */,
-				0AB10000000000000F000010 /* AchievementsWidget.swift in Sources */,
+				0AB10000000000000F000010 /* BadgesWidget.swift in Sources */,
 				0AB1000000000000000B00F2 /* LiveWidget.swift in Sources */,
+				0AB1000000000000000B0102 /* StepsWidget.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -539,21 +550,22 @@
 				03F318C62C2A73240062A966 /* WeatherWidget.swift in Sources */,
 				03F318992C2A0A940062A966 /* InputWidget.swift in Sources */,
 				03F318B82C2A491D0062A966 /* MonthWidget.swift in Sources */,
-				0AB1000000000000000B0002 /* BirthdayWidget.swift in Sources */,
+				0AB1000000000000000B0002 /* LifeWidget.swift in Sources */,
 				0AB1000000000000000B0012 /* GitHubWidget.swift in Sources */,
 				0AB1000000000000000B0022 /* WidgetTheme.swift in Sources */,
 				0AB1000000000000000B0033 /* SharedStore.swift in Sources */,
 				0AB10000000000000F000013 /* LocationNaming.swift in Sources */,
 				0AB1000000000000000B0043 /* NotesWidget.swift in Sources */,
 				0AB1000000000000000B0053 /* AnalogWidget.swift in Sources */,
-				0AB1000000000000000B0083 /* ProgressWidget.swift in Sources */,
-				0AB1000000000000000B0093 /* CalculatorWidget.swift in Sources */,
-				0AB1000000000000000B00A3 /* Game2048Widget.swift in Sources */,
+				0AB1000000000000000B0083 /* SpansWidget.swift in Sources */,
+				0AB1000000000000000B0093 /* CalcWidget.swift in Sources */,
+				0AB1000000000000000B00A3 /* 2048Widget.swift in Sources */,
 				0AB1000000000000000B00B3 /* RPSWidget.swift in Sources */,
-				0AB1000000000000000B00C3 /* FlightsWidget.swift in Sources */,
+				0AB1000000000000000B00C3 /* PlanesWidget.swift in Sources */,
 				0AB1000000000000000B00D3 /* MoonWidget.swift in Sources */,
-				0AB1000000000000000B00E3 /* AchievementsWidget.swift in Sources */,
+				0AB1000000000000000B00E3 /* BadgesWidget.swift in Sources */,
 				0AB1000000000000000B00F3 /* LiveWidget.swift in Sources */,
+				0AB1000000000000000B0103 /* StepsWidget.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

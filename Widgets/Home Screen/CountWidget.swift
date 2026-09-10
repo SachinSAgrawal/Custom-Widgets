@@ -81,7 +81,7 @@ struct CountWidgetEntryView: View {
 }
 
 struct CountWidget: Widget {
-    private let kind: String = "countWidget"
+    private let kind: String = "CountWidget"
 
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: CountProvider()) {

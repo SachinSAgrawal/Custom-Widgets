@@ -20,7 +20,7 @@ enum SharedStore {
     // Identify the widget to reload after the app updates shared data
     static let notesWidgetKind = "NotesWidget"
     static let weatherWidgetKind = "WeatherWidget"
-    static let achievementsWidgetKind = "AchievementsWidget"
+    static let badgesWidgetKind = "BadgesWidget"
 
     static var defaults: UserDefaults {
         UserDefaults(suiteName: suiteName) ?? .standard
@@ -244,6 +244,38 @@ enum SharedStore {
     static var flightsShownCount: Int {
         get { defaults.integer(forKey: FlightsKey.shownCount) }
         set { defaults.set(newValue, forKey: FlightsKey.shownCount) }
+    }
+
+    // MARK: Pedometer Keys
+
+    // Keep the step query's timing where the debug page can read it since the widget only shows the totals
+    enum PedometerKey {
+        static let lastSuccess = "pedometerLastSuccess"
+        static let lastAttempt = "pedometerLastAttempt"
+        static let lastFetchFailed = "pedometerLastFetchFailed"
+        static let nextScheduled = "pedometerNextScheduled"
+    }
+
+    // MARK: Pedometer Accessors
+
+    static var pedometerLastSuccess: Date? {
+        get { defaults.object(forKey: PedometerKey.lastSuccess) as? Date }
+        set { defaults.set(newValue, forKey: PedometerKey.lastSuccess) }
+    }
+
+    static var pedometerLastAttempt: Date? {
+        get { defaults.object(forKey: PedometerKey.lastAttempt) as? Date }
+        set { defaults.set(newValue, forKey: PedometerKey.lastAttempt) }
+    }
+
+    static var pedometerLastFetchFailed: Bool {
+        get { defaults.bool(forKey: PedometerKey.lastFetchFailed) }
+        set { defaults.set(newValue, forKey: PedometerKey.lastFetchFailed) }
+    }
+
+    static var pedometerNextScheduled: Date? {
+        get { defaults.object(forKey: PedometerKey.nextScheduled) as? Date }
+        set { defaults.set(newValue, forKey: PedometerKey.nextScheduled) }
     }
 
     // MARK: Audio Keys
