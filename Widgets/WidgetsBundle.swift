@@ -33,5 +33,7 @@ struct WidgetsBundle: WidgetBundle {
         ImageWidget()
 
         WeatherWidget()
+        StorageWidget()
+        CalendarWidget()
     }
 }

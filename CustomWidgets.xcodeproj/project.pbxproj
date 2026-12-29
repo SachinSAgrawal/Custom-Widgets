@@ -60,6 +60,10 @@
 		0AB1000000000000000B00F3 /* LiveWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AB1000000000000000B00F1 /* LiveWidget.swift */; };
 		0AB1000000000000000B0102 /* StepsWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AB1000000000000000B0101 /* StepsWidget.swift */; };
 		0AB1000000000000000B0103 /* StepsWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AB1000000000000000B0101 /* StepsWidget.swift */; };
+		0AB1000000000000000B0122 /* StorageWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AB1000000000000000B0121 /* StorageWidget.swift */; };
+		0AB1000000000000000B0123 /* StorageWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AB1000000000000000B0121 /* StorageWidget.swift */; };
+		0AB1000000000000000B0132 /* CalendarWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AB1000000000000000B0131 /* CalendarWidget.swift */; };
+		0AB1000000000000000B0133 /* CalendarWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AB1000000000000000B0131 /* CalendarWidget.swift */; };
 		0AB10000000000000D000000 /* AnimFont0-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 0AB10000000000000C000000 /* AnimFont0-Regular.ttf */; };
 		0AB10000000000000D000001 /* AnimFont1-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 0AB10000000000000C000001 /* AnimFont1-Regular.ttf */; };
 		0AB10000000000000D000002 /* AnimFont2-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 0AB10000000000000C000002 /* AnimFont2-Regular.ttf */; };
@@ -180,6 +184,8 @@
 		0AB1000000000000000B00E1 /* BadgesWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BadgesWidget.swift; sourceTree = "<group>"; };
 		0AB1000000000000000B00F1 /* LiveWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveWidget.swift; sourceTree = "<group>"; };
 		0AB1000000000000000B0101 /* StepsWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StepsWidget.swift; sourceTree = "<group>"; };
+		0AB1000000000000000B0121 /* StorageWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorageWidget.swift; sourceTree = "<group>"; };
+		0AB1000000000000000B0131 /* CalendarWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarWidget.swift; sourceTree = "<group>"; };
 		0AB10000000000000C000000 /* AnimFont0-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "AnimFont0-Regular.ttf"; sourceTree = "<group>"; };
 		0AB10000000000000C000001 /* AnimFont1-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "AnimFont1-Regular.ttf"; sourceTree = "<group>"; };
 		0AB10000000000000C000002 /* AnimFont2-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "AnimFont2-Regular.ttf"; sourceTree = "<group>"; };
@@ -334,6 +340,8 @@
 			isa = PBXGroup;
 			children = (
 				03F318C42C2A73240062A966 /* WeatherWidget.swift */,
+				0AB1000000000000000B0121 /* StorageWidget.swift */,
+				0AB1000000000000000B0131 /* CalendarWidget.swift */,
 			);
 			path = "Lock Screen";
 			sourceTree = "<group>";
@@ -534,6 +542,8 @@
 				0AB10000000000000F000010 /* BadgesWidget.swift in Sources */,
 				0AB1000000000000000B00F2 /* LiveWidget.swift in Sources */,
 				0AB1000000000000000B0102 /* StepsWidget.swift in Sources */,
+				0AB1000000000000000B0122 /* StorageWidget.swift in Sources */,
+				0AB1000000000000000B0132 /* CalendarWidget.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -566,6 +576,8 @@
 				0AB1000000000000000B00E3 /* BadgesWidget.swift in Sources */,
 				0AB1000000000000000B00F3 /* LiveWidget.swift in Sources */,
 				0AB1000000000000000B0103 /* StepsWidget.swift in Sources */,
+				0AB1000000000000000B0123 /* StorageWidget.swift in Sources */,
+				0AB1000000000000000B0133 /* CalendarWidget.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -735,10 +747,9 @@
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen.storyboard;
-				INFOPLIST_KEY_UIRequiresFullScreen = YES;
 				INFOPLIST_KEY_UIStatusBarHidden = YES;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
 				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -782,10 +793,9 @@
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen.storyboard;
-				INFOPLIST_KEY_UIRequiresFullScreen = YES;
 				INFOPLIST_KEY_UIStatusBarHidden = YES;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
 				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",

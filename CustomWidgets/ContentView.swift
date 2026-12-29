@@ -19,6 +19,10 @@ class LocationManager: NSObject, ObservableObject, CLLocationManagerDelegate {
     @Published var latitude: Double = 40.7
     @Published var longitude: Double = -74.0
     @Published var accuracy: Double = 0.0
+
+    // Tell a real fix apart from the saved or default spot shown before it
+    @Published private(set) var hasFix = false
+
     @Published var locationString: String = LocationManager.unknownAddress
 
     // Share one fallback string so the display and the freshness check agree on a failed lookup
@@ -97,6 +101,7 @@ class LocationManager: NSObject, ObservableObject, CLLocationManagerDelegate {
         self.latitude = location.coordinate.latitude
         self.longitude = location.coordinate.longitude
         self.accuracy = location.horizontalAccuracy
+        if !hasFix { hasFix = true }
 
         // Save the new coordinates even when the address lookup is skipped
         guard shouldGeocode(location) else {
@@ -1022,6 +1027,7 @@ enum CompanionAppLauncher {
     private static let destinations: [String: (name: String, candidates: [CandidateOpener.Candidate])] = [
         "weatherwidget": ("Weather", [CandidateOpener.Candidate("weather://")]),
         "monthwidget": ("Calendar", [CandidateOpener.Candidate("calshow://")]),
+        "calendarwidget": ("Calendar", [CandidateOpener.Candidate("calshow://")]),
 
         // Flightradar24 answers to its bundle identifier, and otherwise to the address its app claims
         "planeswidget": ("Flightradar24", [
@@ -1153,7 +1159,9 @@ enum WidgetCatalog {
     ]
 
     static let lockScreen: [WidgetSummary] = [
-        WidgetSummary(name: "Weather", icon: "cloud.sun", detail: "Displays a fancy 4-day weather forecast on your lock screen.")
+        WidgetSummary(name: "Weather", icon: "cloud.sun", detail: "Displays a fancy 4-day weather forecast on your lock screen."),
+        WidgetSummary(name: "Storage", icon: "internaldrive", detail: "Shows how much storage is free on your phone."),
+        WidgetSummary(name: "Calendar", icon: "calendar", detail: "Shows this week between the last one and the next.")
     ]
 
     static var total: Int { homeScreen.count + lockScreen.count }
@@ -1227,7 +1235,12 @@ struct WidgetTile: View {
 struct AboutTab: View {
     @State private var selectedID: UUID?
 
-    private let columns = Array(repeating: GridItem(.flexible(), spacing: 8), count: 4)
+    @Environment(\.horizontalSizeClass) private var sizeClass
+
+    // Double the columns on wide windows so the tiles do not stretch
+    private var columns: [GridItem] {
+        Array(repeating: GridItem(.flexible(), spacing: 8), count: sizeClass == .regular ? 8 : 4)
+    }
 
     var body: some View {
         ScrollView {
@@ -1488,14 +1501,19 @@ struct ContentView: View {
         .pageChrome(title: "Location", tag: 2, chrome: chrome)
         .onAppear {
             startLocationCheckTimer()
-            if shouldUpdateMap {
-                mapCoordinate = CLLocationCoordinate2D(latitude: locationManager.latitude, longitude: locationManager.longitude)
-                shouldUpdateMap = false
-            }
+            pinMap()
         }
+        .onChange(of: locationManager.hasFix) { pinMap() }
         .onDisappear {
             stopLocationCheckTimer()
         }
+    }
+
+    // Hold the map on the first real fix so it never stays on the default spot
+    private func pinMap() {
+        guard shouldUpdateMap, locationManager.hasFix else { return }
+        mapCoordinate = CLLocationCoordinate2D(latitude: locationManager.latitude, longitude: locationManager.longitude)
+        shouldUpdateMap = false
     }
 
     // Switch between the deep link and notes demonstrations

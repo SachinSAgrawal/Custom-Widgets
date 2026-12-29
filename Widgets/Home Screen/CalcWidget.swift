@@ -17,6 +17,9 @@ struct CalculatorState: Codable {
     var accumulator: Double?
     var pending: String?
     var isTyping: Bool = false
+
+    // Hold the exact answer behind the rounded display until something new is typed
+    var result: Double?
 }
 
 // Lay the keys out exactly like the rows in the stock calculator app
@@ -55,20 +58,23 @@ enum CalculatorLogic {
         case "delete":
             guard state.isTyping else { break }
             state.display.removeLast()
+            state.result = nil
             if state.display.isEmpty || state.display == "-" {
                 state.display = "0"
                 state.isTyping = false
             }
         case "%":
-            state.display = format(value(of: state) / 100)
+            state = show(value(of: state) / 100, in: state)
             state.isTyping = true
         case "±":
+            state.result = state.result.map { -$0 }
             if state.display.hasPrefix("-") {
                 state.display.removeFirst()
             } else if state.display != "0" {
                 state.display = "-" + state.display
             }
         case ".":
+            state.result = nil
             if !state.isTyping {
                 state.display = "0."
                 state.isTyping = true
@@ -90,6 +96,7 @@ enum CalculatorLogic {
             state.isTyping = false
         default:
             guard isDigit(key) else { break }
+            state.result = nil
             if !state.isTyping {
                 state.display = key
                 state.isTyping = true
@@ -107,10 +114,9 @@ enum CalculatorLogic {
 
     // Fold the pending operation into the display and leave the operator for the caller to clear
     private static func resolve(_ input: CalculatorState) -> CalculatorState {
-        var state = input
-        guard let pending = state.pending, let left = state.accumulator else { return state }
+        guard let pending = input.pending, let left = input.accumulator else { return input }
 
-        let right = value(of: state)
+        let right = value(of: input)
         let result: Double
         switch pending {
         case "+": result = left + right
@@ -119,12 +125,19 @@ enum CalculatorLogic {
         default: result = right == 0 ? .nan : left / right
         }
 
-        state.display = format(result)
+        return show(result, in: input)
+    }
+
+    // Round only what is shown and keep the exact value for the next step
+    private static func show(_ value: Double, in input: CalculatorState) -> CalculatorState {
+        var state = input
+        state.display = format(value)
+        state.result = value.isFinite ? value : nil
         return state
     }
 
     private static func value(of state: CalculatorState) -> Double {
-        Double(state.display) ?? 0
+        state.result ?? Double(state.display) ?? 0
     }
 
     // Trim trailing zeros so whole answers read as integers like they do in the stock app

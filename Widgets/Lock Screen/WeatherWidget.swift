@@ -122,6 +122,25 @@ class WidgetLocationManager: NSObject, CLLocationManagerDelegate {
         }
     }
 
+    // Wait for a single fix and give up after five seconds so a timeline never hangs
+    func currentFix() async -> CLLocation? {
+        await withCheckedContinuation { continuation in
+            var resumed = false
+
+            fetchLocation { location in
+                guard !resumed else { return }
+                resumed = true
+                continuation.resume(returning: location)
+            }
+
+            DispatchQueue.main.asyncAfter(deadline: .now() + 5) {
+                guard !resumed else { return }
+                resumed = true
+                continuation.resume(returning: nil)
+            }
+        }
+    }
+
     func locationManager(_ manager: CLLocationManager, didChangeAuthorization status: CLAuthorizationStatus) {
         checkLocationAuthorization()
     }
@@ -470,24 +489,7 @@ class WeatherProvider: AppIntentTimelineProvider {
             )
         }
 
-        let located: CLLocation? = await withCheckedContinuation { continuation in
-            var resumed = false
-
-            widgetLocationManager.fetchLocation { location in
-                guard !resumed else { return }
-                resumed = true
-                continuation.resume(returning: location)
-            }
-
-            // Don't hang the timeline if the fix never arrives
-            DispatchQueue.main.asyncAfter(deadline: .now() + 5) {
-                guard !resumed else { return }
-                resumed = true
-                continuation.resume(returning: nil)
-            }
-        }
-
-        guard let located = located else {
+        guard let located = await widgetLocationManager.currentFix() else {
             // Reuse the last known position rather than jumping to a default the user never chose
             return CLLocationCoordinate2D(latitude: SharedStore.weatherLatitude, longitude: SharedStore.weatherLongitude)
         }

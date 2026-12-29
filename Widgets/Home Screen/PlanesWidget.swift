@@ -9,6 +9,7 @@ import WidgetKit
 import SwiftUI
 import UIKit
 import CryptoKit
+import CoreLocation
 
 // Show this many of the closest flights
 private let displayedFlights = 3
@@ -43,7 +44,7 @@ struct FlightsData: Codable {
     var flights: [Flight]
     var failed: Bool
 
-    // Name the place the flights were found near using whatever the weather widget last resolved
+    // Name the place the flights were found near by looking up the searched coordinates
     var location: String
 
     static var placeholder: FlightsData {
@@ -89,8 +90,12 @@ enum FlightService {
 
             let flights = await describe(Array(matches))
 
-            // Report an empty sky as success and caption it with the name the weather widget resolved
-            return FlightsData(flights: flights, failed: false, location: SharedStore.weatherLocationName)
+            // Name the searched spot itself and fall back to its coordinates rather than another place's name
+            let name = await CLLocation(latitude: latitude, longitude: longitude).resolveDisplayName()
+                ?? String(format: "%.2f, %.2f", latitude, longitude)
+
+            // Report an empty sky as success
+            return FlightsData(flights: flights, failed: false, location: name)
         } catch {
             return .failure
         }
@@ -457,6 +462,9 @@ let flightsCache = TimedCache<FlightsData>(key: "lastSuccessfulPlanesEntry", max
 
 // Fetch on every reload and fall back to the cache whenever the network refuses
 struct PlanesProvider: TimelineProvider {
+    // Keep the manager alive for the whole provider so a pending fix is not dropped
+    private let locationManager = WidgetLocationManager()
+
     func placeholder(in context: Context) -> PlanesEntry {
         PlanesEntry(date: .now, data: .placeholder)
     }
@@ -469,8 +477,10 @@ struct PlanesProvider: TimelineProvider {
         Task {
             SharedStore.flightsLastAttempt = Date()
 
-            // Reuse the coordinates the weather widget already keeps up to date
-            var data = await FlightService.fetch(latitude: SharedStore.weatherLatitude, longitude: SharedStore.weatherLongitude)
+            // Search around the device itself and use the last saved spot only when there is no fix
+            let fix = await locationManager.currentFix()?.coordinate
+            var data = await FlightService.fetch(latitude: fix?.latitude ?? SharedStore.weatherLatitude,
+                                                 longitude: fix?.longitude ?? SharedStore.weatherLongitude)
 
             // Remember the fetch's own verdict since a cache hit would otherwise report it as a success
             let fetchFailed = data.failed

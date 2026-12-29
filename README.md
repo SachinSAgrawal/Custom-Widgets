@@ -15,14 +15,14 @@ Some of the widgets are heavily inspired by [pawello2222's](https://github.com/p
 ## Usage
 If you would like to use the weather widget, you will need your own OpenWeatherMap API token. You can get one [here](https://home.openweathermap.org/subscriptions/unauth_subscribe/onecall_30/base), which allows for up to free 1000 calls a day, and any additional calls are very cheap. However, 1000 calls is more than this app will ever make, given that it only updates every half an hour for a max of around 50 times a day. Also, you must ensure this app and widgets have access to your location such that the weather widget can display the local weather. If the app is unable to determine your location, it will just fall back to New York City. You should be prompted to share your location with the app upon the first install. <br>
 If you would like to use the GitHub widget, you will need your own GitHub classic token. On GitHub, go to settings, then developer settings, and finally personal access tokens, or click [here](https://github.com/settings/tokens). Generate a classic token with the `read:user` and `read:org` scopes and copy it as its only shown once. I am assuming you already have an account as you are currently viewing this repository. If no token is provided, or an incorrect username is entered, this widget will not function properly. <br>
-If you would like to use the flights widget, you do not actually need a token. This is because both of the APIs it calls for flight information, [adsb.lol](https://api.adsb.lol/docs) and [adsbdb.com](https://www.adsbdb.com/), are free and require no key. However, the flights widget uses the same location as the weather widget to find nearby airplanes, as well as the same New York fallback. <br>
+If you would like to use the flights widget, you do not actually need a token. This is because both of the APIs it calls for flight information, [adsb.lol](https://api.adsb.lol/docs) and [adsbdb.com](https://www.adsbdb.com/), are free and require no key. However, the flights widget uses your current location to find nearby airplanes, and falls back to the last saved one or New York City. <br>
 If you would like to use the pedometer widget, you do not need a token either, as the step count comes from the device itself. However, you must allow the app access to motion and fitness data, which you should be prompted for the first time you open it. Without that access, or on a device with no motion sensor such as the simulator, the widget shows question marks instead of numbers. Note that iOS only keeps this data for the past seven days, though the widget only ever asks about today. <br>
-Tapping a widget opens the app it mirrors. The Calendar, Pedometer, Flights, and GitHub widgets go straight through to Calendar, Fitness, Flightradar24, and GitHub respectively. The weather widget is split, where the top third opens the app's location page and the lower two thirds opens Apple's Weather app. Clock and Calculator are the exception, as neither answers to any URL scheme, so those four widgets route through a helper shortcut named `Widget Opener` instead, which you can add [here](https://www.icloud.com/shortcuts/43c6af4dc15f480ea39cd422f7dc3688). Without it, those taps land in Shortcuts rather than the app. Keep the name as it arrives, since that name is how the app finds it. <br>
+Tapping a widget opens the app it mirrors. The Calendar (both the home and lock screen ones), Pedometer, Flights, and GitHub widgets go straight through to Calendar, Fitness, Flightradar24, and GitHub respectively. The weather widget is split, where the top third opens the app's location page and the lower two thirds opens Apple's Weather app. Clock and Calculator are the exception, as neither answers to any URL scheme, so those four widgets route through a helper shortcut named `Widget Opener` instead, which you can add [here](https://www.icloud.com/shortcuts/43c6af4dc15f480ea39cd422f7dc3688). Without it, those taps land in Shortcuts rather than the app. Keep the name as it arrives, since that name is how the app finds it. <br>
 The app itself has some functionality. There are five pages that you can switch between, the first of which lists all the widgets and shows a short overview of their functionalities upon tapping. Please see the list below for the full details and functionalities of each specific widget. The second screen is a brief tutorial on how to add widgets to your home screen, with a link to Apple's full guide and to the helper shortcut. The third screen has your current location, including latitude, longitude, and accuracy. There is a large map, with the place name using the reverse geolocation API underneath. The fourth screen is where the text that can be deep linked will be displayed and where text for the notes widget can be entered. The last screen has miscellaneous information, including the app icons in their different rendering modes, and brief instructions for both API keys. <br>
 Perhaps the most useful features of the app are the settings and debug pages, which can be accessed from the toolbar. The former contains configuration details for widgets that require an API and information on your device location/connection. The latter displays fetch timing, cached values, and more. This is useful for debugging purposes if you are having issues with any of the widgets or want to check what the app is storing.
 
 ## List
-There are 21 widgets total, 20 for your home screen and 1 for your lock screen. Screenshots of some of the widgets are at the top of this file.
+There are 23 widgets total, 20 for your home screen and 3 for your lock screen. Screenshots of some of the widgets are at the top of this file.
 
 #### Home Screen
 * Calculator Widget - A working calculator that mirrors the default app. All buttons from the normal scientific mode are present, and the result is saved so it survives a reload. Created to take interactive widgets further.
@@ -45,6 +45,11 @@ There are 21 widgets total, 20 for your home screen and 1 for your lock screen. 
 * GitHub Widget - Shows contribution graph and profile stats for a user. Enter the username of someone on GitHub to view information about them, including commit and pull request count. Created to learn about fetching data from an API.
 * Live Widget - Plays a looping rickroll animation, which shouldn't be possible. The frames are baked into fonts and driven by a ticking timer. Swap the GIF with `Tools/make_animation_fonts.py` (requires Python, Pillow, and fontTools).
 * Image Widget - Displays an extra large image of Minecraft. This only works on iPhones as the iPad version is not portrait. The picture can be swapped by replacing `minecraft.png` in `Assets.xcassets`.
+
+#### Lock Screen
+* Storage Widget - A circular widget that shows how much storage is free on your phone. The ring is the share of the disk that is still free, and the gigabytes left are written inside, rounded to one decimal place.
+* Calendar Widget - A rectangular widget with the days of the week above three rows of dates. The current week is always in the middle, with the previous week above and the next week below. Days from a different month are dimmed.
+* Weather Widget - Displays the 4-day weather forecast for your location. It has the most going on by far, so it is detailed separately below.
 
 #### Weather Widget
 * A lock screen widget that displays the 4-day weather forecast for your current location, which is in the top left of the widget. The top right shows your location, but in latitude and longitude, pulled directly from Apple's location services. Note that while the reverse geolocation may fail and thus the placename is incorrect, the coordinates should still update, and it is the coordinates that are used to fetch the weather. The bottom left shows the current temperature and conditions, something Windy's widget does not have. The bottom right also shows the time since the weather was last fetched. Each fetch occurs ~30 minutes after the previous one.
@@ -83,6 +88,12 @@ I know that I said I wouldn't update this app more, but I did anyway, either bec
 * The month widget can be paged forward and back, returning to the current month on the hour.
 * The flights widget finds far more airline logos and marks cargo flights as freight.
 
+#### December 2026
+* Two new lock screen widgets have been added, which are Storage and Calendar.
+* The app now supports landscape, with more columns on wider screens.
+* The flights widget now uses your own location instead of the weather widget's.
+* The calculator widget keeps exact results instead of rounded ones.
+
 ## Installation
 1. Clone this repository or download it as a zip folder and uncompress it.
 2. Open up the `.xcodeproj` file, which should automatically launch Xcode.
@@ -120,6 +131,7 @@ If you find any, feel free to open up a new issue or even better, create a pull 
 - [x] The month widget dimmed the wrong columns in calendars that do not start on Sunday.
 - [x] The input widget cut its deep linked text at an ampersand, now the whole string arrives.
 - [x] The app lacked the audio background mode, specifically for the audio widget.
+- [x] The location page map could open on the wrong place, now it waits for your location.
 
 ## To-Do List
 - [x] Update app icons to support iOS 18 appearances
