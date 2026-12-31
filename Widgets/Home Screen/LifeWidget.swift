@@ -239,9 +239,9 @@ extension LifeConfigurationIntent {
     fileprivate static var preview: LifeConfigurationIntent {
         let intent = LifeConfigurationIntent()
         intent.name = "Sachin"
-        intent.month = .august
-        intent.day = 8
-        intent.year = 2007
+        intent.month = .january
+        intent.day = 1
+        intent.year = 2000
         intent.lifeExpectancy = 80
         return intent
     }

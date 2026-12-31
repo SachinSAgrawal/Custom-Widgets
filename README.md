@@ -1,10 +1,6 @@
 # Custom Widgets
 
-<p>
-<img src="screenshot1.png" alt="screenshot1.png" width="250"/>
-<img src="screenshot2.png" alt="screenshot2.png" width="250"/>
-<img src="screenshot3.png" alt="screenshot3.png" width="250"/>
-</p>
+![Custom Widgets](widgets.png)
 
 ## About
 I wanted to create a fancy weather widget for my Lock Screen using OpenWeatherMap's [API](https://openweathermap.org/api), however, I didn't know where to start, so I created all these other (simpler) widgets to learn how to make them and also explore their different capabilities. If you like this app or found it useful, I would appreciate if you starred it or even shared it with your friends. I also don't expect to work on this too much more, as I am quite satisfied with the end result.
@@ -22,7 +18,7 @@ The app itself has some functionality. There are five pages that you can switch 
 Perhaps the most useful features of the app are the settings and debug pages, which can be accessed from the toolbar. The former contains configuration details for widgets that require an API and information on your device location/connection. The latter displays fetch timing, cached values, and more. This is useful for debugging purposes if you are having issues with any of the widgets or want to check what the app is storing.
 
 ## List
-There are 23 widgets total, 20 for your home screen and 3 for your lock screen. Screenshots of some of the widgets are at the top of this file.
+There are 23 widgets total, 20 for your home screen and 3 for your lock screen. All of them are pictured at the top of this file.
 
 #### Home Screen
 * Calculator Widget - A working calculator that mirrors the default app. All buttons from the normal scientific mode are present, and the result is saved so it survives a reload. Created to take interactive widgets further.

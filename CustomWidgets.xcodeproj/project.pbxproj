@@ -12,11 +12,8 @@
 		035769392C3A2C0000A00DAA /* song.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 035769372C3A2C0000A00DAA /* song.mp3 */; };
 		03C2E8432E0AF97000DCFD46 /* Widgets.icon in Resources */ = {isa = PBXBuildFile; fileRef = 03C2E8422E0AF97000DCFD46 /* Widgets.icon */; };
 		03C8674D2C399B49001FEDCB /* CountWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03C8674C2C399B49001FEDCB /* CountWidget.swift */; };
-		03E6E7D02C4744FF004AD1F9 /* screenshot3.png in Resources */ = {isa = PBXBuildFile; fileRef = 03E6E7CB2C4744FF004AD1F9 /* screenshot3.png */; };
 		03E6E7D12C4744FF004AD1F9 /* LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = 03E6E7CC2C4744FF004AD1F9 /* LICENSE.txt */; };
 		03E6E7D22C4744FF004AD1F9 /* README.md in Resources */ = {isa = PBXBuildFile; fileRef = 03E6E7CD2C4744FF004AD1F9 /* README.md */; };
-		03E6E7D32C4744FF004AD1F9 /* screenshot1.png in Resources */ = {isa = PBXBuildFile; fileRef = 03E6E7CE2C4744FF004AD1F9 /* screenshot1.png */; };
-		03E6E7D42C4744FF004AD1F9 /* screenshot2.png in Resources */ = {isa = PBXBuildFile; fileRef = 03E6E7CF2C4744FF004AD1F9 /* screenshot2.png */; };
 		03F3182D2C29F89A0062A966 /* CustomWidgetsApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03F3182C2C29F89A0062A966 /* CustomWidgetsApp.swift */; };
 		03F3182F2C29F89A0062A966 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03F3182E2C29F89A0062A966 /* ContentView.swift */; };
 		03F318312C29F89C0062A966 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 03F318302C29F89C0062A966 /* Assets.xcassets */; };
@@ -144,11 +141,9 @@
 		039D99492C3A13A800690CAD /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		03C2E8422E0AF97000DCFD46 /* Widgets.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = Widgets.icon; sourceTree = "<group>"; };
 		03C8674C2C399B49001FEDCB /* CountWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CountWidget.swift; sourceTree = "<group>"; };
-		03E6E7CB2C4744FF004AD1F9 /* screenshot3.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = screenshot3.png; sourceTree = "<group>"; };
 		03E6E7CC2C4744FF004AD1F9 /* LICENSE.txt */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = LICENSE.txt; sourceTree = "<group>"; };
 		03E6E7CD2C4744FF004AD1F9 /* README.md */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
-		03E6E7CE2C4744FF004AD1F9 /* screenshot1.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = screenshot1.png; sourceTree = "<group>"; };
-		03E6E7CF2C4744FF004AD1F9 /* screenshot2.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = screenshot2.png; sourceTree = "<group>"; };
+		03E6E7CE2C4744FF004AD1F9 /* widgets.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = widgets.png; sourceTree = "<group>"; };
 		03F318292C29F89A0062A966 /* Custom Widgets.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Custom Widgets.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		03F3182C2C29F89A0062A966 /* CustomWidgetsApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomWidgetsApp.swift; sourceTree = "<group>"; };
 		03F3182E2C29F89A0062A966 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
@@ -240,9 +235,7 @@
 			children = (
 				03E6E7CC2C4744FF004AD1F9 /* LICENSE.txt */,
 				03E6E7CD2C4744FF004AD1F9 /* README.md */,
-				03E6E7CE2C4744FF004AD1F9 /* screenshot1.png */,
-				03E6E7CF2C4744FF004AD1F9 /* screenshot2.png */,
-				03E6E7CB2C4744FF004AD1F9 /* screenshot3.png */,
+				03E6E7CE2C4744FF004AD1F9 /* widgets.png */,
 				03F3182B2C29F89A0062A966 /* CustomWidgets */,
 				03F318952C2A0A940062A966 /* Widgets */,
 				03F318902C2A0A940062A966 /* Frameworks */,
@@ -473,12 +466,9 @@
 				0AB10000000000000E000016 /* AnimBlink-Regular.ttf in Resources */,
 				0AB10000000000000E000017 /* ClockHand-Regular.ttf in Resources */,
 				03F318342C29F89C0062A966 /* Preview Assets.xcassets in Resources */,
-				03E6E7D32C4744FF004AD1F9 /* screenshot1.png in Resources */,
-				03E6E7D02C4744FF004AD1F9 /* screenshot3.png in Resources */,
 				03F318312C29F89C0062A966 /* Assets.xcassets in Resources */,
 				03E6E7D22C4744FF004AD1F9 /* README.md in Resources */,
 				03C2E8432E0AF97000DCFD46 /* Widgets.icon in Resources */,
-				03E6E7D42C4744FF004AD1F9 /* screenshot2.png in Resources */,
 				03E6E7D12C4744FF004AD1F9 /* LICENSE.txt in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
